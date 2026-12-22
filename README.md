@@ -4,6 +4,14 @@
 
 > **安全を最優先にしてください。** 訓練の通信状況と通行止めは仮のデータです。実利用画面でも、被害の全容、道路の安全、施設の開設、通信の復旧は確認できません。避難を遅らせず、自治体や現地の指示に従ってください。
 
+## Web版をダウンロード
+
+**[アドフォン Web版一式をダウンロード（ZIP・約1.5 MB）](https://github.com/shuhei-fujikawa/adphone/raw/refs/heads/main/downloads/AdPhone-Web.zip)**
+
+PCではZIPを展開し、`web/index.html` をブラウザで開きます。初回は訓練モードです。「100 m 進む」を3回押し、「通信」から応答を試せます。スマホ向けに配信する場合は、展開した `web/` 内の5ファイルを同じHTTPSディレクトリに置いてください。
+
+このフォークの配布用ZIPには地図、操作ガイド、ファイル照合用のハッシュを含めています。[開発ブランチ](https://github.com/shuhei-fujikawa/adphone/tree/codex/recovery-map) と [試験方法・収録範囲](docs/recovery.md) も確認できます。
+
 ## Web版を動かす
 
 Node.js 22.12以降とnpmを用意し、このリポジトリのルートで実行します。Web版の起動にAndroid SDK、Firebaseの設定、アドフォンの実機は不要です。
