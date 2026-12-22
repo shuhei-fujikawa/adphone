@@ -21,6 +21,8 @@ type BleContextValue = {
   receivedMessages: string[];
   connectedCount: number;
   nodesAt: number;
+  nodeTotal: number;
+  stationInbox: import("@/recovery/report").StationReport[];
   metaAt: number;
   scanEmptyAt: number;
   session: number;

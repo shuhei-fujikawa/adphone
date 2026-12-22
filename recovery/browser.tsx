@@ -5,6 +5,28 @@ import { Experience } from "./Experience";
 import type { PlatformFeed } from "./field";
 
 const central = createBrowserRadio();
+const study = document.getElementById("adphone-study");
+function openStudy() {
+  if (!study || document.getElementById("study-dialog")) return;
+  const dialog = document.createElement("dialog");
+  dialog.id = "study-dialog";
+  dialog.setAttribute("aria-label", "広域通信の比較");
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "← 訓練画面に戻る";
+  close.onclick = () => dialog.close();
+  const frame = document.createElement("iframe");
+  // No same-origin access, radio, location, forms, popups, or top-level navigation.
+  frame.setAttribute("sandbox", "allow-scripts");
+  frame.setAttribute("allow", "geolocation 'none'; bluetooth 'none'");
+  frame.title = "広域通信のシミュレーション";
+  frame.srcdoc = JSON.parse(study.textContent || '""');
+  dialog.append(close, frame);
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+  close.focus();
+}
 const localFile = location.protocol === "file:";
 const publicHost = location.protocol === "https:" &&
   !["localhost","127.0.0.1","[::1]"].includes(location.hostname);
@@ -103,7 +125,9 @@ function Browser() {
     catch { location.hash = hash; }
   }}
     feed={{ radio, internet:down ? "down" : checked ? "up" : "unknown", foreground, blocks: [],
-      watch, cache, checkedAt:checked, checkWeb:publicHost ? checkWeb : undefined }} />;
+      watch, cache, checkedAt:checked, checkWeb:publicHost ? checkWeb : undefined,
+      openStudy:study && typeof HTMLDialogElement !== "undefined" &&
+        typeof HTMLDialogElement.prototype.showModal === "function" ? openStudy : undefined }} />;
 }
 
 AppRegistry.registerComponent("Recovery", () => Browser);

@@ -6,10 +6,13 @@ export type Connection = "disconnected" | "scanning" | "connecting" | "connected
 export type Peer = {
   addr: number; name?: string; known?: boolean; heard_sec?: number | null;
   seen_sec?: number | null; direct_sec?: number | null; t_ok?: number;
+  announcement?: {seconds: number; hops: number};
 };
-export type Gateway = { addr: number; name?: string; routing?: string; group?: boolean };
+export type Gateway = { addr: number; name?: string; routing?: string; group?: boolean;
+  contact_stations?: number[]; node_pages?: number; mobile_routing?: string;
+  extended_unicast?: boolean; return_receipts?: boolean; hop_limit?: number };
 export type Transfer = { state: DeliveryState; updatedAt: number };
-export type Action = "probe" | "share" | "message";
+export type Action = "probe" | "share" | "message" | "report";
 export type Receipt = {
   action: Action; session: number; key: string; at: number; gateway: number; to?: number;
 };
@@ -18,11 +21,13 @@ export type Receiver = {
   gateway: Gateway | null;
   clients: number | null; // META includes this phone. null until a notification arrives.
   nodes: Peer[];
+  nodeTotal?: number;
   sampledAt: number;
   scanEmptyAt: number; // a completed native foreground scan, never a cancelled picker
 };
 export type Device = { id: string; name: string | null; rssi: number | null };
 export type Radio = Receiver & {
+  stationInbox?: import("./report").StationReport[];
   session: number;
   devices: Device[];
   fault: string;
@@ -79,6 +84,49 @@ export function peerSummary(r: Receiver, now: number) {
   const otherPhones = online && Number.isInteger(r.clients) && r.clients! >= 1 && r.clients! <= 255
     ? r.clients! - 1 : null;
   return { online, active, direct: active.filter(p => p.direct).length, otherPhones };
+}
+
+export type ProbeTarget = { addr: number; name: string; designated: boolean; active: boolean; direct: boolean };
+
+/** 登録済みの指定局から受け取った局通知。現在の到達・開設や人の存在は推定しない。 */
+export function recentStation(r: Receiver, now: number) {
+  const pi = r.gateway, age = ageMs(r.sampledAt, now);
+  if (r.connection !== "connected" || !pi || pi.routing !== "routed" || pi.node_pages !== 1 ||
+      !r.sampledAt || age > 45_000 || !pi.contact_stations?.length) return null;
+  for (const n of r.nodes) {
+    const a = n?.announcement;
+    if (!a || !isAddr(n.addr) || n.addr === pi.addr || !pi.contact_stations.includes(n.addr) ||
+        !n.known || !Number.isInteger(a.seconds) || a.seconds < 0 ||
+        !Number.isInteger(a.hops) || a.hops < 0 || a.hops > 2) continue;
+    const seconds = a.seconds + Math.ceil(age / 1000);
+    if (seconds <= 120) return {addr:n.addr, seconds, hops:a.hops};
+  }
+  return null;
+}
+
+/** 一覧の古さと電波の古さを分ける。事前登録だけでは開通済みにしない。 */
+export function probeTargets(r: Receiver, now: number): ProbeTarget[] {
+  if (r.connection !== "connected" || r.gateway?.routing !== "routed" || !isAddr(r.gateway.addr) ||
+      !r.sampledAt || ageMs(r.sampledAt, now) > 45_000) return [];
+  const recent = new Map(peerSummary(r, now).active.map((p, i) => [p.addr, { ...p, i }]));
+  const fixed = r.gateway.contact_stations || [];
+  const result = new Map<number, ProbeTarget>();
+  for (const node of r.nodes) {
+    if (!node || !isAddr(node.addr) || node.addr === r.gateway.addr || result.has(node.addr)) continue;
+    const heard = recent.get(node.addr);
+    if (!heard?.known && node.known !== true) continue;
+    result.set(node.addr, { addr: node.addr, name: typeof node.name === "string" ? node.name.slice(0, 22) : "",
+      designated: fixed.includes(node.addr), active: !!heard, direct: !!heard?.direct });
+  }
+  const order = (n: ProbeTarget) => n.designated ? fixed.indexOf(n.addr) : fixed.length + (recent.get(n.addr)?.i ?? 65536);
+  return [...result.values()].sort((a,b) => order(a) - order(b) || a.addr - b.addr);
+}
+
+export function findTargets(targets: ProbeTarget[], text: string): ProbeTarget[] {
+  const term = text.trim().replace(/^#/, "").toLowerCase();
+  if (!term) return targets.filter(n => n.designated || n.active);
+  return targets.filter(n => String(n.addr).startsWith(term) || n.name.toLowerCase().includes(term))
+    .sort((a,b) => Number(String(b.addr) === term) - Number(String(a.addr) === term));
 }
 
 export type Contact = "internet" | "ack" | "heard" | "local" | "gap" | "netDown" | "unknown";

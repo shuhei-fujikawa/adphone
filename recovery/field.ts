@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { decodeChatMessage } from "../lib/chatPayload";
 import { decodePayload } from "../lib/postPayload";
-import { cellFor, contact, currentAck, decodeZone, encodeZone, observe, peerSummary, recent, record, TTL,
+import { cellFor, contact, currentAck, decodeZone, encodeZone, observe, peerSummary, probeTargets, recent, record, TTL,
   type Action, type Internet, type Radio, type Receipt, type Zone } from "./contact";
 import { accuracyOk, ageMs, valid, type Fix } from "./geo";
 import type { Block } from "./route";
+import { encodeReport, MESSAGES } from "./report";
 
 export type PlatformFeed = {
   foreground: boolean;
@@ -13,6 +14,7 @@ export type PlatformFeed = {
   blocks: Block[];
   watch(receive: (fix: Fix) => void, fail: (reason: string) => void): Promise<() => void>;
   openChat?: () => void;
+  openStudy?: () => void;
   back?: () => void;
   cache?: "file" | "saving" | "ready" | "unavailable";
   checkWeb?(): Promise<boolean>;
@@ -20,7 +22,7 @@ export type PlatformFeed = {
 };
 export type { Action } from "./contact";
 export type QuickMessage = { text: string; at: number };
-export const MESSAGES = ["無事です", "避難中です", "到着しました"];
+export { MESSAGES };
 export const token = () => Math.floor(Math.random() * 0x100000000).toString(16).padStart(8, "0");
 
 // Survive re-opening the map in this session. Retain only random nonces, never cell codes or locations.
@@ -169,24 +171,26 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
     return true;
   }
 
-  async function send(action: Action, value?: number | string) {
+  async function send(action: Action, value?: number | string, station?: number) {
     const at = Date.now();
     const gate = radio.gateway;
     if (pending.current || !active || !gate || !peerSummary(radio, at).online ||
         at - last < 15_000 || (action === "share" && at - lastShare < 120_000)) return;
     const nonce = token();
-    const to = action === "probe" && typeof value === "number" ? value : undefined;
-    if (action === "probe" && (gate.routing !== "routed" || to === undefined ||
-        !peerSummary(radio, at).active.some(p => p.addr === to && p.known))) {
-      setError("応答確認できる局の情報を更新してください。");
+    const individual = action === "probe" || action === "report";
+    const to = action === "probe" && typeof value === "number" ? value : action === "report" ? station : undefined;
+    if (individual && (gate.routing !== "routed" || to === undefined ||
+        !probeTargets(radio, at).some(p => p.addr === to))) {
+      setError("宛先の局情報を更新してください。");
       return;
     }
-    if (action !== "probe" && gate.group !== true) { setError("グループ通信の設定を確認してください。"); return; }
-    if (action === "message" && !MESSAGES.includes(String(value))) return;
+    if (!individual && gate.group !== true) { setError("グループ通信の設定を確認してください。"); return; }
+    if ((action === "message" || action === "report") && !MESSAGES.includes(String(value))) return;
     const text = action === "probe" ? "ADCK|1|" + nonce :
+      action === "report" ? (to === undefined ? null : encodeReport(gate.addr, to, nonce, at, String(value))) :
       action === "message" ? ["ADCH", "v1", nonce, "近くの端末", "", Math.floor(at / 1000), value].join("|") :
       makeCode(nonce, at);
-    if (!text) { setError("位置が古いか精度が足りません。GPSを更新してください。"); return; }
+    if (!text) { setError(individual ? "宛先と報告内容を確認してください。" : "位置が古いか精度が足りません。GPSを更新してください。"); return; }
     const request = { action, session, at, key: "map-" + at + "-" + nonce, gateway: gate.addr, to };
     setError("");
     pending.current = true;
@@ -209,6 +213,8 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
 
   return {
     fix, locating, problem, condition, peers, zones: recent(zones, now), chats, reports,
+    inbox: active && connection === "connected" ? (radio.stationInbox ?? []).filter(row =>
+      row.dest === radio.gateway?.addr && ageMs(row.at, now) < TTL) : [],
     ack, probe, receipt, error, busy, sendWait, shareWait, radio, send, clear, note, issue, accept,
     shareable: ready && fix?.source === "gps" && ageMs(fix.at, now) <= 20_000,
     gps() { setProblem(""); setFix(null); locate(!locating); },

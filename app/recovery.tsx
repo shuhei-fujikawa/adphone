@@ -44,7 +44,8 @@ export default function RecoveryScreen() {
   }, []);
   const radio: Radio = {
     connection:ble.bleState, gateway:ble.piInfo, clients:ble.metaAt ? ble.connectedCount : null,
-    nodes:ble.nodes, sampledAt:ble.nodesAt, devices:ble.discoveredDevices, fault:ble.radioError,
+    stationInbox:ble.stationInbox,
+    nodes:ble.nodes, nodeTotal:ble.nodeTotal, sampledAt:ble.nodesAt, devices:ble.discoveredDevices, fault:ble.radioError,
     scanEmptyAt:ble.scanEmptyAt, session:ble.session, deliveries:ble.deliveryStatus,
     scan:ble.startScan, connect:ble.connectToDevice, disconnect:ble.disconnect, requestNodes:ble.requestNodes,
     send:(text,key,to) => ble.sendText(text, {key,to}), listen,

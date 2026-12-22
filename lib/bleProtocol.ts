@@ -38,6 +38,7 @@ export const Kind = {
   INFO: 0x04,
   NODES_REQ: 0x05,
   NODES: 0x06,
+  NODE_PAGE: 0x12,
 } as const;
 export type KindValue = (typeof Kind)[keyof typeof Kind];
 
