@@ -1,0 +1,1 @@
+run_id,build,case,source,observer,post_number,mode,body_bytes,mobile_routing,group_carry,msg_dedup,sf,bw_khz,phase,planned_switch_at,submitted_at,relay_notice_at,ack_at,pi_inbox_at,phone_display_at,arrival_path,arrival_kind,extra_inbox,station_clock_offset_ms,clock_error_ms,airtime_s,cap_drops,paced_relays,carried,battery_before_pct,battery_after_pct,notes

@@ -4,6 +4,8 @@ import {
   Reassembler, decodeFrame, chunk, encodeFrame, helloPayload, statusToState, utf8Decode, utf8Encode,
 } from "../lib/bleProtocol";
 import { isAddr, type Radio } from "./contact";
+import { addReport, decodeReport } from "./report";
+import { NodeDirectory, stationIds } from "../lib/nodeDirectory";
 
 type Value = { target: { value: DataView } };
 interface Characteristic {
@@ -32,6 +34,7 @@ export function createBrowserRadio(getBluetooth: () => Bluetooth | undefined = (
   const listeners = new Set<() => void>();
   const handlers = new Set<(text: string) => void>();
   const keys = new Map<number, string>();
+  const directory = new NodeDirectory();
   let release = () => {};
   let tx: Characteristic | undefined;
   let stream = 1;
@@ -44,7 +47,9 @@ export function createBrowserRadio(getBluetooth: () => Bluetooth | undefined = (
     requestNodes: async () => {
       if (state.connection !== "connected") return;
       const session = state.session;
-      try { await write(Kind.NODES_REQ); }
+      const frame = directory.request(state.gateway?.addr);
+      if (!frame) return;
+      try { await write(frame.kind, frame.msgId, frame.dest, frame.payload); }
       catch { if (session === state.session) close("局への通信が途切れました。再接続してください。"); }
     },
     send: async (text, key, dest = BROADCAST) => {
@@ -78,9 +83,10 @@ export function createBrowserRadio(getBluetooth: () => Bluetooth | undefined = (
     release = () => {};
     tx = undefined;
     keys.clear();
+    directory.reset();
     serial = Promise.resolve();
     set({ connection: "disconnected", session: state.session + 1, fault, clients: null,
-      sampledAt: 0, gateway: null, nodes: [], deliveries: {} });
+      sampledAt: 0, gateway: null, nodes: [], nodeTotal: 0, stationInbox: [], deliveries: {} });
     clean();
   }
   function write(kind: number, msgId = 0, dest = BROADCAST, payload: Uint8Array = new Uint8Array()) {
@@ -99,22 +105,33 @@ export function createBrowserRadio(getBluetooth: () => Bluetooth | undefined = (
   function consume(data: Uint8Array) {
     const f = decodeFrame(data);
     if (!f) return;
-    if (f.kind === Kind.MSG && f.dest === BROADCAST && f.payload.length <= 512) {
-      handlers.forEach(fn => fn(utf8Decode(f.payload)));
+    if (f.kind === Kind.MSG && f.payload.length <= 512) {
+      const text = utf8Decode(f.payload);
+      if (f.dest === BROADCAST) handlers.forEach(fn => fn(text));
+      else if (state.gateway && text.startsWith("ADPR|")) {
+        const now = Date.now();
+        const row = decodeReport(text, f, state.gateway.addr, now);
+        if (row) set({ stationInbox: addReport(state.stationInbox ?? [], row, now) });
+      }
     } else if (f.kind === Kind.STATUS) {
       const key = keys.get(f.msgId);
       const status = statusToState(f.payload[0]);
       if (key && status) set({
         deliveries: { ...state.deliveries, [key]: { state: status, updatedAt: Date.now() } },
       });
-    } else if (f.kind === Kind.INFO || f.kind === Kind.NODES) {
+    } else if (f.kind === Kind.NODES || f.kind === Kind.NODE_PAGE) {
+      const list = directory.consume(f, state.gateway?.addr, state.gateway?.node_pages === 1);
+      if (list) set({ nodes: list.nodes, sampledAt: list.at, nodeTotal: list.total });
+    } else if (f.kind === Kind.INFO) {
       try {
         const json = JSON.parse(utf8Decode(f.payload));
         if (f.kind === Kind.INFO && json && isAddr(json.addr))
           set({ gateway: { addr: json.addr, group: json.group === true, routing: json.routing,
+            contact_stations: stationIds(json.contact_stations, json.addr), node_pages: json.node_pages,
+            mobile_routing: json.mobile_routing, hop_limit: json.hop_limit,
+            extended_unicast: json.extended_unicast === true,
+            return_receipts: json.return_receipts === true,
             name: typeof json.name === "string" ? json.name.slice(0, 30) : "" } });
-        if (f.kind === Kind.NODES && Array.isArray(json))
-          set({ nodes: json.filter(n => n && isAddr(n.addr)), sampledAt: Date.now() });
       } catch { /* truncated or malformed snapshot: keep ageing the previous one */ }
     }
   }

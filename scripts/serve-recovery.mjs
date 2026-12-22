@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-const directory = new URL("../dist/recovery/", import.meta.url);
+const directory = new URL(process.argv.includes("--study") ? "../dist/recovery-study/" : "../dist/recovery/", import.meta.url);
 const mime = {
   "index.html": "text/html; charset=utf-8",
   "manifest.webmanifest": "application/manifest+json",

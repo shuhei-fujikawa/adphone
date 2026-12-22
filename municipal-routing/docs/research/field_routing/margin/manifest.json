@@ -1,0 +1,594 @@
+{
+  "first_seed": 4001,
+  "seeds": 50,
+  "runs": 1500,
+  "comparisons": {
+    "hour_good": [
+      "base",
+      "hub_slots_offset",
+      "dual_assigned"
+    ],
+    "hour_good_4": [
+      "base",
+      "hub_slots_offset",
+      "dual_assigned"
+    ],
+    "hour_good_6": [
+      "base",
+      "hub_slots_offset",
+      "dual_assigned"
+    ],
+    "hour_weak": [
+      "base",
+      "hub_slots_offset",
+      "dual_assigned"
+    ],
+    "hour_weak_4": [
+      "base",
+      "hub_slots_offset",
+      "dual_assigned"
+    ],
+    "hour_weak_6": [
+      "base",
+      "hub_slots_offset",
+      "dual_assigned"
+    ],
+    "hour_slower_4": [
+      "base",
+      "hub_slots_offset",
+      "dual_assigned"
+    ],
+    "hour_slower_6": [
+      "base",
+      "hub_slots_offset",
+      "dual_assigned"
+    ],
+    "hour_closer_4": [
+      "base",
+      "hub_slots_offset",
+      "dual_assigned"
+    ],
+    "hour_closer_6": [
+      "base",
+      "hub_slots_offset",
+      "dual_assigned"
+    ]
+  },
+  "hq": 5,
+  "start": 180.0,
+  "stop": 1080.0,
+  "cases": {
+    "hour_good": {
+      "name": "hour_good",
+      "layout": "two_hubs",
+      "mode": "mixed",
+      "size": 64,
+      "period": 45,
+      "sources": [
+        1,
+        2,
+        3
+      ],
+      "spacing": 15.0,
+      "rounds": 80,
+      "stop": null,
+      "down_for": null,
+      "prekeyed": true,
+      "cut_mode": "filter",
+      "cap": "priority",
+      "drain": 600.0,
+      "jitter": 2.0,
+      "cut_tail": false,
+      "stop_at": 1080.0,
+      "margin_db": 16.0,
+      "shadowing_db": 0.0,
+      "packet_error_rate": 0.01
+    },
+    "hour_good_4": {
+      "name": "hour_good_4",
+      "layout": "two_hubs",
+      "mode": "mixed",
+      "size": 64,
+      "period": 45,
+      "sources": [
+        1,
+        2,
+        3
+      ],
+      "spacing": 15.0,
+      "rounds": 80,
+      "stop": 4,
+      "down_for": 1800,
+      "prekeyed": true,
+      "cut_mode": "filter",
+      "cap": "priority",
+      "drain": 600.0,
+      "jitter": 2.0,
+      "cut_tail": false,
+      "stop_at": 1080.0,
+      "margin_db": 16.0,
+      "shadowing_db": 0.0,
+      "packet_error_rate": 0.01
+    },
+    "hour_good_6": {
+      "name": "hour_good_6",
+      "layout": "two_hubs",
+      "mode": "mixed",
+      "size": 64,
+      "period": 45,
+      "sources": [
+        1,
+        2,
+        3
+      ],
+      "spacing": 15.0,
+      "rounds": 80,
+      "stop": 6,
+      "down_for": 1800,
+      "prekeyed": true,
+      "cut_mode": "filter",
+      "cap": "priority",
+      "drain": 600.0,
+      "jitter": 2.0,
+      "cut_tail": false,
+      "stop_at": 1080.0,
+      "margin_db": 16.0,
+      "shadowing_db": 0.0,
+      "packet_error_rate": 0.01
+    },
+    "hour_weak": {
+      "name": "hour_weak",
+      "layout": "two_hubs",
+      "mode": "mixed",
+      "size": 64,
+      "period": 45,
+      "sources": [
+        1,
+        2,
+        3
+      ],
+      "spacing": 15.0,
+      "rounds": 80,
+      "stop": null,
+      "down_for": null,
+      "prekeyed": true,
+      "cut_mode": "filter",
+      "cap": "priority",
+      "drain": 600.0,
+      "jitter": 2.0,
+      "cut_tail": false,
+      "stop_at": 1080.0,
+      "margin_db": 6.0,
+      "shadowing_db": 4.0,
+      "packet_error_rate": 0.05
+    },
+    "hour_weak_4": {
+      "name": "hour_weak_4",
+      "layout": "two_hubs",
+      "mode": "mixed",
+      "size": 64,
+      "period": 45,
+      "sources": [
+        1,
+        2,
+        3
+      ],
+      "spacing": 15.0,
+      "rounds": 80,
+      "stop": 4,
+      "down_for": 1800,
+      "prekeyed": true,
+      "cut_mode": "filter",
+      "cap": "priority",
+      "drain": 600.0,
+      "jitter": 2.0,
+      "cut_tail": false,
+      "stop_at": 1080.0,
+      "margin_db": 6.0,
+      "shadowing_db": 4.0,
+      "packet_error_rate": 0.05
+    },
+    "hour_weak_6": {
+      "name": "hour_weak_6",
+      "layout": "two_hubs",
+      "mode": "mixed",
+      "size": 64,
+      "period": 45,
+      "sources": [
+        1,
+        2,
+        3
+      ],
+      "spacing": 15.0,
+      "rounds": 80,
+      "stop": 6,
+      "down_for": 1800,
+      "prekeyed": true,
+      "cut_mode": "filter",
+      "cap": "priority",
+      "drain": 600.0,
+      "jitter": 2.0,
+      "cut_tail": false,
+      "stop_at": 1080.0,
+      "margin_db": 6.0,
+      "shadowing_db": 4.0,
+      "packet_error_rate": 0.05
+    },
+    "hour_slower_4": {
+      "name": "hour_slower_4",
+      "layout": "two_hubs",
+      "mode": "mixed",
+      "size": 64,
+      "period": 60,
+      "sources": [
+        1,
+        2,
+        3
+      ],
+      "spacing": 20,
+      "rounds": 60,
+      "stop": 4,
+      "down_for": 1800,
+      "prekeyed": true,
+      "cut_mode": "filter",
+      "cap": "priority",
+      "drain": 600.0,
+      "jitter": 2.0,
+      "cut_tail": false,
+      "stop_at": 1080.0,
+      "margin_db": 6.0,
+      "shadowing_db": 4.0,
+      "packet_error_rate": 0.05
+    },
+    "hour_slower_6": {
+      "name": "hour_slower_6",
+      "layout": "two_hubs",
+      "mode": "mixed",
+      "size": 64,
+      "period": 60,
+      "sources": [
+        1,
+        2,
+        3
+      ],
+      "spacing": 20,
+      "rounds": 60,
+      "stop": 6,
+      "down_for": 1800,
+      "prekeyed": true,
+      "cut_mode": "filter",
+      "cap": "priority",
+      "drain": 600.0,
+      "jitter": 2.0,
+      "cut_tail": false,
+      "stop_at": 1080.0,
+      "margin_db": 6.0,
+      "shadowing_db": 4.0,
+      "packet_error_rate": 0.05
+    },
+    "hour_closer_4": {
+      "name": "hour_closer_4",
+      "layout": "two_hubs",
+      "mode": "mixed",
+      "size": 64,
+      "period": 45,
+      "sources": [
+        1,
+        2,
+        3
+      ],
+      "spacing": 15.0,
+      "rounds": 80,
+      "stop": 4,
+      "down_for": 1800,
+      "prekeyed": true,
+      "cut_mode": "filter",
+      "cap": "priority",
+      "drain": 600.0,
+      "jitter": 2.0,
+      "cut_tail": false,
+      "stop_at": 1080.0,
+      "margin_db": 12.0,
+      "shadowing_db": 4.0,
+      "packet_error_rate": 0.05
+    },
+    "hour_closer_6": {
+      "name": "hour_closer_6",
+      "layout": "two_hubs",
+      "mode": "mixed",
+      "size": 64,
+      "period": 45,
+      "sources": [
+        1,
+        2,
+        3
+      ],
+      "spacing": 15.0,
+      "rounds": 80,
+      "stop": 6,
+      "down_for": 1800,
+      "prekeyed": true,
+      "cut_mode": "filter",
+      "cap": "priority",
+      "drain": 600.0,
+      "jitter": 2.0,
+      "cut_tail": false,
+      "stop_at": 1080.0,
+      "margin_db": 12.0,
+      "shadowing_db": 4.0,
+      "packet_error_rate": 0.05
+    }
+  },
+  "policies": {
+    "base": {
+      "relay_slotting": false,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [],
+      "retry_offsets": [],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "slots": {
+      "relay_slotting": true,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [],
+      "retry_offsets": [],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "feedback": {
+      "relay_slotting": false,
+      "route_feedback": true,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [],
+      "retry_offsets": [],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "via_relay": {
+      "relay_slotting": false,
+      "route_feedback": true,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [],
+      "retry_offsets": [],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": true
+    },
+    "both": {
+      "relay_slotting": true,
+      "route_feedback": true,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [],
+      "retry_offsets": [],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "timer": {
+      "relay_slotting": false,
+      "route_feedback": false,
+      "resend_on_recovery": false,
+      "msg_dedup": false,
+      "fixed_relays": [],
+      "retry_offsets": [],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "dedup": {
+      "relay_slotting": false,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": true,
+      "fixed_relays": [],
+      "retry_offsets": [],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "backbone": {
+      "relay_slotting": false,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [
+        2,
+        3,
+        4
+      ],
+      "retry_offsets": [],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "offset": {
+      "relay_slotting": false,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [],
+      "retry_offsets": [
+        0,
+        10,
+        20
+      ],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "slots_offset": {
+      "relay_slotting": true,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [],
+      "retry_offsets": [
+        0,
+        10,
+        20
+      ],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "feedback_offset": {
+      "relay_slotting": false,
+      "route_feedback": true,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [],
+      "retry_offsets": [
+        0,
+        10,
+        20
+      ],
+      "mute_leaves": false,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "hub": {
+      "relay_slotting": false,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [
+        4
+      ],
+      "retry_offsets": [],
+      "mute_leaves": true,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "hub_offset": {
+      "relay_slotting": false,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [
+        4
+      ],
+      "retry_offsets": [
+        0,
+        10,
+        20
+      ],
+      "mute_leaves": true,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "hub_slots_offset": {
+      "relay_slotting": true,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [
+        4
+      ],
+      "retry_offsets": [
+        0,
+        10,
+        20
+      ],
+      "mute_leaves": true,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "dual": {
+      "relay_slotting": false,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [
+        4,
+        6
+      ],
+      "retry_offsets": [],
+      "mute_leaves": true,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "dual_offset": {
+      "relay_slotting": false,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [
+        4,
+        6
+      ],
+      "retry_offsets": [
+        0,
+        10,
+        20
+      ],
+      "mute_leaves": true,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "dual_slots_offset": {
+      "relay_slotting": true,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [
+        4,
+        6
+      ],
+      "retry_offsets": [
+        0,
+        10,
+        20
+      ],
+      "mute_leaves": true,
+      "assign_slots": false,
+      "relay_recovery": false
+    },
+    "dual_assigned": {
+      "relay_slotting": true,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": false,
+      "fixed_relays": [
+        4,
+        6
+      ],
+      "retry_offsets": [
+        0,
+        10,
+        20
+      ],
+      "mute_leaves": true,
+      "assign_slots": true,
+      "relay_recovery": false
+    },
+    "dual_dedup": {
+      "relay_slotting": true,
+      "route_feedback": false,
+      "resend_on_recovery": true,
+      "msg_dedup": true,
+      "fixed_relays": [
+        4,
+        6
+      ],
+      "retry_offsets": [
+        0,
+        10,
+        20
+      ],
+      "mute_leaves": true,
+      "assign_slots": true,
+      "relay_recovery": false
+    }
+  }
+}

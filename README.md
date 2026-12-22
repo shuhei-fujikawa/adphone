@@ -1,16 +1,45 @@
 # アドフォン（adphone）
 
+## スマホで広域通信を試す
+
+**[通信シミュレーションを開く](https://adphone-routing.fujikawashuhei.chatgpt.site/)**　・　[1通が届くまでの経路を見る](https://adphone-routing.fujikawashuhei.chatgpt.site/#case=city_local&mode=municipal&post=1&t=8.4823&zoom=1)
+
+ログインやインストールは不要です。URLを知る人は誰でも開けます。スマホで「通信経路を再生」を押すと、仮想の市域で1,000局が移動する様子と、送信元から宛先までの中継を確認できます。位置情報やBluetoothは使いません。
+
+- **比べる**　「1局で受付」「16局で受付」「984局が報告」を切り替えると、宛先に届いた通数と、受領通知が戻った通数を比べられます。
+- **共有する**　「この経路のURLをコピー」で、選んだ方式・投稿・再生時刻・拡大状態をチームに共有できます。
+
+<a href="https://adphone-routing.fujikawashuhei.chatgpt.site/"><img src="municipal-routing/AdPhone-Municipal-QR.png" alt="スマホで通信シミュレーションを開くQRコード" width="152"></a>
+
+[40条件の操作ガイド・再現手順](municipal-routing/)　・　[試験結果と課題](municipal-routing/docs/research/municipal_results.md)　・　[実験一式をダウンロード（ZIP・約27 MB）](https://github.com/shuhei-fujikawa/adphone/raw/refs/heads/main/downloads/AdPhone-Municipal-Replay.zip)
+
+公開画面では事前に計算した試行を再生します。実際の電波状況や避難経路は表示しません。圏外で使う場合は、事前にZIPを展開して `municipal-routing/report/index.html` を開いてください。
+
+## 通信・避難マップ
+
 災害時の連絡と避難を支援する試作アプリです。**通信・避難マップ**は、スマホやPCのブラウザで試せます。アドフォンの設置場所を知らなくても、災害の種類に合う避難先と、そこまでの徒歩道にある最近の通信記録を一緒に確認できます。
 
 > **安全を最優先にしてください。** 訓練の通信状況と通行止めは仮のデータです。実利用画面でも、被害の全容、道路の安全、施設の開設、通信の復旧は確認できません。避難を遅らせず、自治体や現地の指示に従ってください。
 
-## Web版をダウンロード
+## 本部や担当局に個別で報告する
+
+「実際に使う」→「通信」から対応するアドフォンにBluetoothで接続します。「個別通信」で局名か局番号を選びます。局や中継機の位置を入力する必要はありません。Pi側で通信相手をあらかじめ相互登録しておくと、最近の受信がない局も選べます。
+
+- **応答を確認**で短い確認を送ります。電波を受信しただけの局や、登録しただけの局は「応答あり」になりません。
+- **局へ報告**では宛先を選び、「無事です」「避難中です」「到着しました」のいずれかを選んで送信を確認します。報告にはGPS座標と氏名を含めません。宛先の局に接続した複数のスマホで見える場合があります。
+- 相手局から受領通知が戻っても、担当者が読んだかは分かりません。通知がなくても届いている場合があります。報告は全体連絡へ自動で切り替わりません。
+
+試験用の市街地ルーティングと大規模な局一覧は、対応するPi側の実装と組み合わせます。訓練画面で無線送信は行いません。[操作手順と互換性](docs/recovery.md#個別報告と局一覧)を確認してください。
+
+## 以前の通信・避難マップをダウンロード
+
+こちらは通信シミュレーションを追加する前の地図版です。
 
 **[アドフォン Web版一式をダウンロード（ZIP・約1.5 MB）](https://github.com/shuhei-fujikawa/adphone/raw/refs/heads/main/downloads/AdPhone-Web.zip)**
 
 PCではZIPを展開し、`web/index.html` をブラウザで開きます。初回は訓練モードです。「100 m 進む」を3回押し、「通信」から応答を試せます。スマホ向けに配信する場合は、展開した `web/` 内の5ファイルを同じHTTPSディレクトリに置いてください。
 
-このフォークの配布用ZIPには地図、操作ガイド、ファイル照合用のハッシュを含めています。[開発ブランチ](https://github.com/shuhei-fujikawa/adphone/tree/codex/recovery-map) と [試験方法・収録範囲](docs/recovery.md) も確認できます。
+以前の配布用ZIPには地図、操作ガイド、ファイル照合用のハッシュを含めています。[地図版の開発ブランチ](https://github.com/shuhei-fujikawa/adphone/tree/codex/recovery-map) と [試験方法・収録範囲](https://github.com/shuhei-fujikawa/adphone/blob/codex/recovery-map/docs/recovery.md) も確認できます。
 
 ## Web版を動かす
 
@@ -31,6 +60,10 @@ npm run web
 | 「実際に使う」→「GPSを使う」または「地図で指定」→ 災害の種類 | 訓練データが消え、位置と災害の種類に合う指定緊急避難場所を検索する |
 
 <img src="docs/recovery-phone.png" alt="訓練画面。斜線の途絶区画から青い徒歩道が延び、避難先の旗と経路上の通信記録が見える" width="340">
+
+### 大規模通信の試験を再生する
+
+[訓練版の作り方](docs/recovery.md#訓練で中継の記録を再生する)に沿って、Pi側のシミュレーション結果を組み込めます。訓練の「通信」→「通信経路を再生する」から、移動中の中継や分断後の再送、受領通知が途絶える様子を確認できます。通常版には試験記録を含めません。
 
 ### スマホで開く・圏外に備える
 

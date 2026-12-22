@@ -1,0 +1,7 @@
+case,reference_case,policy,part,seeds,d60_delta_pp,d60_lo_pp,d60_hi_pp,d600_delta_pp,d600_lo_pp,d600_hi_pp,return120_delta_pp,return120_lo_pp,return120_hi_pp
+meet_300,meet_900,mobile,all,100,0.0,0.0,0.0,0.0,0.0,0.0,,,
+meet_300,meet_900,carry,all,100,0.0,0.0,0.0,60.0,55.6,64.2,,,
+meet_120,meet_900,mobile,all,100,0.0,0.0,0.0,0.0,0.0,0.0,,,
+meet_120,meet_900,carry,all,100,0.0,0.0,0.0,63.6,59.2,67.6,,,
+meet_call,meet_900,mobile,all,100,0.0,0.0,0.0,0.0,0.0,0.0,,,
+meet_call,meet_900,carry,all,100,0.0,0.0,0.0,98.8,97.8,99.6,,,

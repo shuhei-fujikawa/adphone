@@ -3,7 +3,17 @@
 import { build } from "esbuild";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-const out = new URL("../dist/recovery/", import.meta.url);
+const input = process.argv.slice(2);
+if (input.length && (input.length !== 2 || input[0] !== "--study"))
+  throw new Error("Usage: node scripts/build-recovery.mjs [--study PATH_TO_MUNICIPAL_REPORT]");
+const report = input.length ? (await readFile(input[1], "utf8")).replace(/\r\n?/g, "\n") : "";
+if (input.length && (!report.includes("<title>アドフォン｜広域通信の比較</title>") ||
+    !report.includes("const DATA={") || !report.includes('id="scenario"') ||
+    report.includes("/*RESULTS*/"))) throw new Error("分析済みの広域通信レポートを指定してください");
+const out = new URL(report ? "../dist/recovery-study/" : "../dist/recovery/", import.meta.url);
+// Leave a normal field build small. The study build can be used from one offline file.
+const study = report ? '<script type="application/json" id="adphone-study">' +
+  JSON.stringify(report).replace(/</g, "\\u003c") + "</script>" : "";
 const bundle = await build({
   entryPoints: ["recovery/browser.tsx"], bundle: true, write: false, minify: true,
   platform: "browser", target: ["es2020"], legalComments: "inline",
@@ -21,7 +31,7 @@ const html = `<!doctype html>
 <link rel="icon" href="data:image/svg+xml;base64,__ICON__">
 <meta name="adphone-offline" content="__REVISION__">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; worker-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; worker-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none';${report ? " frame-src 'self';" : ""}">
 <title>アドフォン｜通信・避難マップ</title>
 <style>
 html,body,#root { width:100%; height:100%; margin:0; background:#f2f6f6 }
@@ -32,9 +42,13 @@ body { height:100dvh; box-sizing:border-box; padding:env(safe-area-inset-top) en
 #root [role="button"]:hover, #root [role="tab"]:hover{filter:brightness(.96)}
 #root [role="button"]:focus-visible,#root [role="tab"]:focus-visible { outline:3px solid #3362e3;outline-offset:-3px }
 * {scrollbar-width:thin;scrollbar-color:#bdccc9 transparent}
+#study-dialog{padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;overflow:hidden;background:#063c4f}
+#study-dialog[open]{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+#study-dialog button{background:#063c4f;color:white;border:0;min-height:46px;padding:10px 18px;font:600 15px system-ui;text-align:left;cursor:pointer}
+#study-dialog iframe{flex:1;min-height:0;background:#eef3f5;border:0;width:100%}
 </style></head>
 <body><div id="root"><noscript>地図の操作にはJavaScriptが必要です。</noscript></div>
-<script>${code}</script></body></html>`;
+${study}<script>${code}</script></body></html>`;
 await mkdir(out, { recursive: true });
 // Git may check out these text files with CRLF on Windows. Keep the data URI,
 // offline revision, and every distributed byte identical across checkouts.
@@ -47,4 +61,4 @@ for (const [path, bytes] of Object.entries({
   "icon.svg": icon, "manifest.webmanifest": manifest,
   "sw.js": sw.replaceAll("__REVISION__", revision), "reach.txt": "adphone-web-reachable-v1",
 })) await writeFile(new URL(path, out), bytes);
-console.log("dist/recovery/index.html", Buffer.byteLength(html), "bytes");
+console.log(report ? "dist/recovery-study/index.html" : "dist/recovery/index.html", Buffer.byteLength(html), "bytes");

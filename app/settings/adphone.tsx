@@ -86,6 +86,7 @@ export default function AdphoneSettingsScreen() {
     deliveryStatus,
     piInfo,
     nodes,
+    nodeTotal,
     requestNodes,
   } = useBleContext();
 
@@ -242,7 +243,7 @@ export default function AdphoneSettingsScreen() {
           )}
 
           <View style={styles.nodesHeader}>
-            <Text style={styles.logTitle}>メッシュのノード（{nodes.length}）</Text>
+            <Text style={styles.logTitle}>メッシュのノード（{nodes.length}{nodeTotal > nodes.length ? " / " + nodeTotal : ""}）</Text>
             <TouchableOpacity onPress={requestNodes} activeOpacity={0.7}>
               <Text style={styles.linkText}>更新</Text>
             </TouchableOpacity>

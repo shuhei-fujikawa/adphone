@@ -246,7 +246,7 @@ function Session({ feed, training, restart, change }: {
         editLocation={training ? null : <PositionPicker locating={field.locating} problem={field.problem}
           gps={() => { field.gps(); show(null); }} ready={ready} fix={fix} manual={() => begin("start")} />} /> :
         tab==="contact" ? <ConnectionPanel field={field} now={now} internet={internet} condition={condition}
-          checkWeb={feed.checkWeb} cache={feed.cache}
+          checkWeb={feed.checkWeb} cache={feed.cache} onStudy={feed.openStudy}
           training={training} onTest={() => test(true)} onChat={feed.openChat} showGuide={() => open("guide")} /> :
           <NearbyPanel field={field} training={training} now={now} origin={here} zones={zones}
             highlighted={zone?.cell ?? ""} onSee={z => { highlight(z); show({lat:z.lat,lng:z.lng}); if(compact) expand(true); }}
