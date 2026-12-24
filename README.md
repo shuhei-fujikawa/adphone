@@ -2,7 +2,7 @@
 
 ## 移動する1万局のLPWA通信を検証しました
 
-**[試験報告書を読む](adphone-pi/docs/field-study/README.md)**　[動作確認用の一式をダウンロード（ZIP、約7.5 MB）](https://github.com/shuhei-fujikawa/adphone/raw/refs/heads/main/downloads/AdPhone-Field-Study-Local.zip)　[SHA-256](downloads/AdPhone-Field-Study-Local.zip.sha256)
+**[試験報告書を読む](adphone-pi/docs/field-study/README.md)**　[動作確認用の一式をダウンロード（ZIP、約7.5 MB）](https://raw.githubusercontent.com/shuhei-fujikawa/adphone/refs/heads/main/downloads/AdPhone-Field-Study-Local.zip)　[SHA-256](downloads/AdPhone-Field-Study-Local.zip.sha256)
 
 ZIPはすべて展開し、**`START.html`** をブラウザで開いてください。「条件を変えて比較する」で局数や移動範囲を選び、到達・受領・通信量を比較できます。「地図と連絡を試す」では架空の訓練を操作できます。閲覧にはGitHubへのログインや無線機は不要です。GitHub上でHTMLを開くとソースが表示されます。
 

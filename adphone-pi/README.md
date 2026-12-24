@@ -6,7 +6,7 @@
 
 **[試験結果](docs/field-study/README.md)**　[製品構成](docs/field-study/system.md)　[過去の開発](docs/field-study/prior.md)　[実装](docs/field-study/protocol.md)　[測定条件](docs/field-study/methods.md)　[実機評価計画](docs/field-study/evaluation.md)　[保存済みのCSVとJSON](docs/field-study/results/)
 
-[検証用ZIP（約7.5 MB）](https://github.com/shuhei-fujikawa/adphone/raw/refs/heads/main/downloads/AdPhone-Field-Study-Local.zip) を展開して `START.html` を開くと、比較画面と訓練地図をオフラインで操作できます。ZIP中の `patches/adphone-pi-from-a527044.patch` は公開版からの累積変更、`patches/adphone-pi-from-94398f1.patch` は前回の開発版からの追加変更です。同じ到達点を基にした差分なので重ねて適用しないでください。
+[検証用ZIP（約7.5 MB）](https://raw.githubusercontent.com/shuhei-fujikawa/adphone/refs/heads/main/downloads/AdPhone-Field-Study-Local.zip) を展開して `START.html` を開くと、比較画面と訓練地図をオフラインで操作できます。ZIP中の `patches/adphone-pi-from-a527044.patch` は公開版からの累積変更、`patches/adphone-pi-from-94398f1.patch` は前回の開発版からの追加変更です。同じ到達点を基にした差分なので重ねて適用しないでください。
 
 ## 機材と互換性
 

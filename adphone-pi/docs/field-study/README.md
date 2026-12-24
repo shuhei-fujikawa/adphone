@@ -4,7 +4,7 @@
 
 **担当地区を移動する受付局がある場合、受付優先の経路制御は、従来の地図方式より少ない送信で多くの報告を届けた。全局が市域を自由に歩く場合、元の担当局を指名したままでの通信はほとんど成立しなかった。** 遠くの担当局への連絡、ほかの受付での対応、周囲への災害情報の共有を分けて設計する必要がある。
 
-[検証用ZIPをダウンロード](https://github.com/shuhei-fujikawa/adphone/raw/refs/heads/main/downloads/AdPhone-Field-Study-Local.zip) して展開し、`START.html` を開くと、オフラインで比較画面を操作できます。[このリポジトリでの再実行方法](../../README.md)も用意しました。
+[検証用ZIPをダウンロード](https://raw.githubusercontent.com/shuhei-fujikawa/adphone/refs/heads/main/downloads/AdPhone-Field-Study-Local.zip) して展開し、`START.html` を開くと、オフラインで比較画面を操作できます。[このリポジトリでの再実行方法](../../README.md)も用意しました。
 
 2026年12月23日（UTC）の開発PCでの検証。神谷さんの [adphone-pi](https://github.com/kmytomoki/adphone-pi/tree/a527044ea0926c7b8a658d490e6caab4d744b2fa) と会話中のローカル版を照合した。試験終了後にFujikawaの個人フォークで共有した。チームのリポジトリ、実機、本番には反映していない。以下に今回の測定と過去の記録を区別して示す。
 
