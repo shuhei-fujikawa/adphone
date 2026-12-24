@@ -1,0 +1,16 @@
+scenario,mode,seeds,before,confirmed,visible,requests,sent,tx_after,regained,regained_confirmed,within30,within120,peak_sent
+same,dispatch,50,42,40,48,0,0,593,42,40,20,40,0
+same,roster,50,42,40,47,68,61,647,42,40,28,46,4
+same,recall,50,42,40,48,4,4,597,42,40,21,40,1
+gap85,dispatch,50,42,40,41,0,0,577,41,39,0,19,0
+gap85,roster,50,42,40,40,163,137,696,40,38,0,27,4
+gap85,recall,50,42,40,41,18,18,595,41,39,0,29,1
+changed,dispatch,50,42,40,20,0,0,580,16,16,1,12,0
+changed,roster,50,42,40,23,165,145,754,21,19,1,17,4
+changed,recall,50,42,40,20,0,0,580,16,16,1,12,0
+isolated,dispatch,50,42,40,0,0,0,499,0,0,0,0,0
+isolated,roster,50,42,40,0,200,174,657,0,0,0,0,4
+isolated,recall,50,42,40,0,0,0,499,0,0,0,0,0
+all_reboot,dispatch,50,42,40,0,0,0,561,0,0,0,0,0
+all_reboot,roster,50,42,40,0,200,176,788,0,0,0,0,4
+all_reboot,recall,50,42,40,0,0,0,561,0,0,0,0,0

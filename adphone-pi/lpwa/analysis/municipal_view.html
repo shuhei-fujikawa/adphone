@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>アドフォン｜広域通信の比較</title>
+<style>
+:root{color-scheme:light;--bg:#eef3f5;--card:#fff;--text:#142e40;--sub:#455f70;--edge:#cddde2;--deep:#063c4f;--sea:#006a68;--foam:#e5f5ef;--ack:#04776f;--got:#eaaf53;--other:#dce5e9;--dot:#647f8b;--paper:#f4f8f9;--src:#1068b0;--dest:#bf4e25;--line:#829ba7}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0a1b26;--card:#122b39;--text:#edfafb;--sub:#b6ccd5;--edge:#385260;--deep:#a6dfeb;--sea:#7ee4ca;--foam:#183e45;--ack:#4ed7c0;--got:#efb757;--other:#324b5a;--dot:#99b6c1;--paper:#0f2532;--src:#76baff;--dest:#ff997a;--line:#668391}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,"Yu Gothic","Meiryo",sans-serif;font-variant-numeric:tabular-nums}main,header,footer{max-width:1160px;margin:auto;padding:16px 24px}header{display:flex;align-items:center;gap:14px;padding-top:25px}header svg{color:var(--sea);flex:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(20px,3vw,31px);letter-spacing:.02em;line-height:1.35}h2{font-size:19px}h3{font-size:16px}.brand{font-weight:750;font-size:12px;letter-spacing:.16em;color:var(--sea)}main{display:grid;gap:18px;padding-top:2px}.lead{padding:18px 22px;background:var(--deep);color:var(--card);border-radius:16px}.lead label{font-size:14px;font-weight:bold;display:block;margin-bottom:6px}.lead select{width:100%;font-weight:bold;background:var(--card);color:var(--text);font-size:17px}.lead p{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:14px}.lead p span{white-space:nowrap}.back{display:none}[hidden]{display:none!important}#trace,#modes{scroll-margin-top:12px}#pulseInfo{background:var(--paper);padding:8px 12px;border-radius:8px;font-size:13px}.key{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid var(--src)}.key.return{border-color:var(--dest)}.cols{display:grid;grid-template-columns:1fr 1.08fr;gap:18px;align-items:start}.panel{min-width:0;background:var(--card);padding:22px;border-radius:16px;border:1px solid var(--edge);display:grid;gap:15px}.small,footer{font-size:13px;color:var(--sub)}.kicker{color:var(--sea);font-weight:bold;font-size:13px;margin-bottom:2px}.legend{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;font-size:13px;color:var(--sub)}.legend span{display:inline-flex;align-items:center;gap:5px}.sw{width:11px;height:11px;border-radius:2px;display:inline-block}.ack{background:var(--ack)}.got{background:var(--got)}.none{background:var(--other)}.source{background:var(--src);border-radius:50%}.target{background:var(--dest)}.relay{border-radius:50%;background:var(--sea)}.peer{background:var(--dot);border-radius:50%;opacity:.65}
+button,select,input{font:inherit;accent-color:var(--sea);cursor:pointer;border-radius:10px;border:1px solid var(--edge);background:var(--card);color:var(--text);max-width:100%;min-width:0;min-height:44px}button,select{padding:9px 12px}button:hover,select:hover{border-color:var(--sea)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--got);outline-offset:2px}button[aria-pressed=true]{background:var(--foam);border-color:var(--sea);box-shadow:inset 3px 0 0 var(--sea)}button.primary{background:var(--sea);color:var(--card);font-weight:700}.modes{display:grid;gap:10px}.mode{text-align:left;display:grid;gap:7px;width:100%;padding:14px}.mode .line{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}.mode b{font-size:16px}.tag{color:var(--sea);font-size:12px;font-weight:700}.bar{height:13px;border-radius:5px;background:var(--other);display:flex;overflow:hidden}.bar .ack,.bar .got{display:block}.num{font-size:25px;line-height:1.3;letter-spacing:-.03em}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.metrics span{font-size:12px;color:var(--sub)}.metrics strong{display:block;font-size:18px;color:var(--text);font-weight:690;line-height:1.35}.text{font-size:14px;color:var(--sub);line-height:1.7}.delta{font-weight:650;color:var(--deep)}hr{border:0;border-top:1px solid var(--edge);width:100%;margin:0}
+select{width:100%;text-overflow:ellipsis}label{font-size:14px;font-weight:650;display:block}select{font-size:16px}output{font-weight:650}.gridhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.gridhead .small{color:var(--sea);font-weight:650}.map{border-radius:10px;overflow:hidden;background:var(--paper)}canvas{display:block;width:100%;aspect-ratio:1/1;height:auto}.slider{display:flex;align-items:center;gap:10px}.slider input{flex:1;width:100%;margin:0}.slider output{font-size:14px;min-width:62px;text-align:right}.result{display:grid;gap:6px}.result .path{font-weight:700;overflow-wrap:anywhere;color:var(--sea)}.row{display:grid;gap:6px}.compact{gap:9px}.buttons{display:flex;gap:8px;flex-wrap:wrap}.buttons button{flex:auto;font-size:14px}.linkdata{display:grid;gap:10px}.drow{display:grid;grid-template-columns:80px 1fr 60px;align-items:center;gap:9px;font-size:13px}.drow strong{text-align:right}.drow .bar{height:10px}.desc{font-size:13px;color:var(--sub)}.dlabel{line-height:1.25}summary{cursor:pointer;font-weight:650;padding:8px 0}details p{margin-top:9px}.context{font-size:13px;margin-left:auto;text-align:right;line-height:1.45;color:var(--sub)}footer{padding-top:0;padding-bottom:28px}.legend .sw{flex:none}
+@media(max-width:840px){.cols{grid-template-columns:minmax(0,1fr)}.back{display:block;color:var(--sea);font-size:14px}header,main,footer{max-width:620px;padding-inline:15px}.context{display:none}.panel{padding:18px}.lead{padding:14px 16px}.legend{column-gap:10px}}
+@media(max-width:410px){main,header,footer{padding-inline:10px}.panel,.lead{padding:13px}main,.cols{gap:11px}.panel{gap:11px}.mode{padding:10px}.metrics strong{font-size:16px}.num{font-size:21px}header{gap:10px}.lead select{font-size:16px}.drow{grid-template-columns:70px 1fr 52px;gap:6px}.slider{gap:5px}.slider button{padding-inline:9px}}
+.delivery-end{margin:.65em 0;border:1px solid var(--edge);background:var(--card);border-radius:14px;padding:12px}
+.delivery-end summary{font-weight:650;cursor:pointer;line-height:1.55}
+.delivery-end table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:clamp(12px,2vw,15px)}
+.delivery-end th,.delivery-end td{padding:8px 3px;border-bottom:1px solid var(--edge);text-align:right}
+.delivery-end th:first-child,.delivery-end td:first-child{text-align:left}
+.delivery-end p{margin:.5em 0}
+main,.panel,.row,.result,.mode,.modes{grid-template-columns:minmax(0,1fr)}
+main>*,.panel>*,.lead p span,select{min-width:0}
+.lead p span{white-space:normal;overflow-wrap:anywhere}
+.map-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.map-tools button{font-size:14px}
+.try,.shortcuts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.try button,.shortcuts button{flex:1 0 auto;font-size:14px;padding:7px 10px}
+.shortcuts button[aria-pressed="true"],#switchDesk{color:#fff;background:#075765;border-color:#075765}
+.shortcuts[hidden],.try[hidden],#assignment[hidden],.try button[hidden]{display:none}
+#assignment{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--edge);border-radius:14px}
+#assignment p{margin:0;flex:1 1 220px}
+#switchDesk{flex:auto}
+#compareChoice{width:100%;margin-top:6px}
+#options[hidden],#compareChoice[hidden],#candidates[hidden]{display:none}
+.desks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-block:10px}
+.desks button{display:grid;gap:4px;padding:7px 3px;justify-items:center;font-size:13px}
+.desks .bar{width:87%;height:6px}
+#stationNote{min-height:3.2em}
+#compareNotice,#deskExample{margin-top:9px;width:100%;font-size:14px}
+.back{font-weight:650}
+#jumpTrace{background:var(--sea);color:var(--card)}
+#latest{font-size:13px;min-height:1.5em;overflow-wrap:anywhere}
+.buttons button:disabled{opacity:.56;cursor:default}
+</style>
+</head>
+<body>
+<header><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" width="40" height="40" aria-hidden="true"><path d="m10 31 12-18 16 16M10 31l28-2"/><g fill="var(--card)"><circle cx="10" cy="31" r="6"/><circle cx="22" cy="13" r="6"/><circle cx="38" cy="29" r="6"/></g></svg>
+<div><div class="brand">ADPHONE　/　通信実験</div><h1>広域通信の比較</h1></div><div class="context">仮想無線と歩行モデル<br>端末の位置情報は使いません</div></header>
+<main>
+<section class="lead"><label for="scenario">試験条件</label><select id="scenario"></select><p id="desc"></p></section>
+<nav class="shortcuts" aria-label="代表的な条件" id="shortcuts" hidden></nav>
+<button id="jumpTrace" type="button" class="back">選んだ通信の経路を見る ↓</button>
+<div class="cols">
+<section class="panel">
+<div><div class="kicker">全試行の集計</div><h2 id="headline">60秒以内の到達と受領通知</h2><p class="small" id="sample"></p>
+<p id="cut" hidden>全員が移動する中で左側から右側の窓口に報告します。試験開始から<span id="restoreTime"></span>分後に両側の遮断を解除します。局は解除時刻を知りません。10分の集計は各投稿時刻から測ります。</p></div>
+<div class="legend"><span><i class="sw ack"></i>通知あり</span><span><i class="sw got"></i>到達のみ</span><span><i class="sw none"></i>未到達</span></div>
+<div class="modes" id="modes" aria-label="方式を選ぶと距離と経路を更新"></div>
+<div class="row" aria-live="polite"><p class="delta" id="delta"></p><p class="small" id="interval"></p></div>
+<details class="delivery-end" id="outcomes">
+<summary id="outcomeTitle">送信から10分後の内訳</summary>
+<p class="text" id="outcomeCounts"></p>
+<p class="small">左端は最初の送信からの経過時間です。各行の到達と通知は、各投稿から10分以内に確認できた件数です。通知が戻った分も到達に含めます。</p>
+<table aria-label="投稿時間帯ごとの10分以内の到達と通知">
+<thead><tr><th scope="col">時間帯</th><th scope="col">投稿</th><th scope="col">到達</th><th scope="col">通知</th></tr></thead>
+<tbody id="outcomeRows"></tbody></table></details>
+<p class="text">到達は宛先の受信箱に記録された割合、通知は送信元に受領確認が戻った割合です。送信時間は定期通知も含む全局の合計を投稿数で割っています。</p>
+<div id="travel" hidden><hr><h3>移動範囲と60秒以内の到達</h3>
+<p id="travelled" class="text"></p><p id="candidates" class="text" hidden></p>
+<p id="noticeCounts" class="text" hidden></p><button type="button" id="compareNotice" hidden></button>
+<p class="small">出発前に担当局を割り当てます。窓口数や選択を変えた場合は宛先が異なります。どの条件も本部までの転送や集約を含みません。</p></div>
+<details id="deskBreakdown" hidden>
+<summary>16の受付ごとに到達率を見る</summary>
+<p class="small">実際に選ばれた宛先で集計しています。仮想地区の配置に合わせて局番号と60秒以内の到達率を示します。番号を選ぶと通数を確認できます。</p>
+<div class="desks" id="deskGrid" aria-label="受付を選ぶ"></div>
+<p id="stationNote" class="text" aria-live="polite"></p>
+<button id="deskExample" type="button" hidden>この受付宛の1通を再生する</button>
+</details>
+<hr>
+<div class="row"><h3 id="distanceTitle">送信時の距離別</h3><p class="small">平均の受信電力から計算した最短の無線区間数と、<span id="deadline">60秒以内</span>の到達率</p></div>
+<div class="linkdata" id="distances"></div>
+<p class="small">「経路なし」は送信開始時に想定したリンクがつながらない組です。移動や受信電力の変動で後から届くことがあります。</p>
+</section>
+<section class="panel compact" id="trace">
+<button class="back" type="button" id="jumpModes">↑ 通信方式を選び直す</button>
+<div><div class="kicker" id="example"></div><div class="gridhead"><h2>1通の経路をたどる</h2><span class="small" id="selectedMode"></span></div></div>
+<div class="row"><label for="post">同じ投稿で方式を比較</label><select id="post"></select></div>
+<div class="try" id="examples" hidden>
+<button type="button" id="missingAck">到達・通知なしの例</button>
+<button type="button" id="noDelivery">未到達の例</button>
+<button type="button" id="roaming">市域を移動する例</button>
+<button type="button" id="switched">受付を変えた例</button></div>
+<div id="assignment" hidden>
+<p id="deskCounts" class="small"></p>
+<button id="switchDesk" type="button"></button></div>
+<div id="options" hidden><p id="advice" class="small"></p>
+<button type="button" id="compareChoice"></button></div>
+<div class="result" aria-live="polite"><p id="result"></p><p id="path" class="path"></p><p id="initial" class="small"></p></div>
+<div class="map-tools"><span id="extent" class="small"></span><button type="button" id="zoom" aria-pressed="false">経路を拡大</button></div>
+<div class="map"><canvas id="route" role="img" aria-label="架空の局配置と受信した中継経路"></canvas></div>
+<div class="legend"><span><i class="sw source"></i>送信元</span><span><i class="sw target"></i>宛先</span><span><i class="sw relay"></i>中継</span><span><i class="sw peer"></i>その他の局</span></div>
+<p id="pulseInfo" hidden></p>
+<div class="slider"><button type="button" id="play" class="primary">再生</button><input type="range" min="0" step=".01" value="0" id="time" aria-label="投稿後の秒数"><output id="elapsed" for="time">0 秒</output></div>
+<div class="buttons"><button type="button" id="start">送信時</button><button type="button" id="restored" hidden>分断解除時</button><button type="button" id="finish">受信時</button><button type="button" id="ackSent" hidden>通知送信時</button><button type="button" id="acked">通知受信時</button></div>
+<div class="buttons" id="stepControls" hidden><button type="button" id="previousTx">前の送信</button><button type="button" id="nextTx">次の送信</button></div>
+<p id="latest" class="small" hidden></p>
+<p id="moment" class="small"></p><p class="small">初回到達後の線は、本文を中継した局を順に結んだものです。全局の位置は再生時刻に合わせて移動します。<span id="pulseHelp">円は直近の送信を示します。受信の成否や電波の範囲は示しません。</span></p>
+</section>
+</div>
+<section class="panel"><details><summary>条件と読み方</summary><div class="text">
+<p>同じ試験条件の中で、方式間の送信元、宛先、投稿時刻、移動計画をそろえました。受付の割り当てや選択を変える別条件では宛先が変わります。本部が固定された条件でも専用の中継局は置いていません。各局の座標は仮想無線、採点と描画に使い、経路の選択には渡しません。</p>
+<p>従来は中継上限3回、上限変更のみは7回です。新方式では定期通知の範囲、初回の探索範囲、中継の順番、再試行、受領通知を調整します。中継上限は無線区間数より1つ少ない値です。</p>
+<p>「通知あり」は宛先の局からの応答です。スマホでの閲覧や人の安否を確認するものではありません。シミュレーションは受信感度相当の距離を100 mに調整しています。建物や地形、実際の災害、実機の通信品質を再現した値ではありません。</p>
+</div></details></section>
+</main>
+<footer>AdPhone　/　開発用シミュレーション　・　全データはこのファイル内にあります。</footer>
+<script>
+"use strict";
+const DATA=/*RESULTS*/{};
+const $=id=>document.getElementById(id), el=(tag,cls,text)=>{
+ const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;
+};
+const names={mobile:"従来・3回",hop7:"上限変更のみ・7回",municipal:"新方式・7回",district7:"受付の局通知・7回",return7:"復路を再探索・7回",return20:"復路を再探索・20回",receipt7:"応答調整・7回",desk7:"窓口通知・7回",retry7:"分散再送・7回",retrydesk7:"分散再送＋窓口通知",municipal3:"新方式・3回",municipal10:"新方式・10回",wide16:"拡張試験・16回",wide20:"拡張試験・20回"};
+const bands={"1":"1区間","2-4":"2〜4区間","5-8":"5〜8区間","9-11":"9〜11区間","12+":"12区間以上",no_path:"経路なし"};
+const percent=v=>v.toFixed(1)+"%", signed=v=>(v>0?"+":"")+v.toFixed(1);
+const labelNum=n=>n.toLocaleString("ja-JP");
+const unit=v=>v.toFixed(1)+"秒";
+names.adaptive7="復路再探索＋応答調整・7回";
+names.adaptive20="復路再探索＋応答調整・20回";
+const scenario=$("scenario"), post=$("post"), canvas=$("route"), slider=$("time");
+let data, method="municipal", index=0, elapsed=0, end=60, timer=0;
+let zoomed=false;
+$("zoom").onclick=()=>{
+ zoomed=!zoomed;$("zoom").setAttribute("aria-pressed",String(zoomed));
+ $("zoom").textContent=zoomed?"全体に戻す":"経路を拡大";draw()
+};
+const current=()=>data.values[method].sample[index];
+// 画面に表示する1通だけを復元。無線の通信形式は変更しない。
+let pulseList;
+function unpack(s){
+ if(s==null)return null;
+ const bytes=atob(s), result=[];
+ const word=i=>bytes.charCodeAt(i)*256+bytes.charCodeAt(i+1);
+ for(let i=0;i<bytes.length;i+=6){
+  const start=word(i),sender=word(i+4);
+  result.push([start,start+word(i+2),sender&32767,sender>>15]);
+ }
+ return result
+}
+const pulses=()=>pulseList;
+let firstReturn,previousTx,nextTx;
+$("jumpTrace").onclick=()=>$("trace").scrollIntoView();
+$("jumpModes").onclick=()=>$("modes").scrollIntoView();
+function period(s){
+ if(!data.restoreAt||!s)return s;
+ return {...s,d60:s.d_rejoin,s60:s.s_rejoin,d60_pct:s.d_rejoin_pct,s60_pct:s.s_rejoin_pct,
+   d60_pp:s.d_rejoin_pp,s60_pp:s.s_rejoin_pp,d60_low:s.d_rejoin_low,d60_high:s.d_rejoin_high}
+}
+function addOption(parent,value,label){
+ const op=el("option","",label);op.value=value;parent.append(op)
+}
+function bar(stat){
+ const line=el("span","bar");
+ const a=el("span","ack"), b=el("span","got");
+ a.style.width=(stat.s60/stat.n*100)+"%";b.style.width=((stat.d60-stat.s60)/stat.n*100)+"%";
+ line.setAttribute("role","img");
+ line.setAttribute("aria-label","全"+stat.n+"通、通知あり"+stat.s60+"通、到達のみ"+(stat.d60-stat.s60)+"通、未到達"+(stat.n-stat.d60)+"通");
+ line.append(a,b);return line
+}
+function scenarioChange(keepPost=false){
+ const selected=keepPost===true?index:0;
+ stop();data=DATA[scenario.value];index=selected;
+ for(const b of $("shortcuts").children)b.setAttribute("aria-pressed",String(b.dataset.scenario===scenario.value));
+ $("cut").hidden=$("restored").hidden=!data.restoreAt;
+ $("restoreTime").textContent=data.restoreAt?String(data.restoreAt/60):"";
+ $("deadline").textContent=data.restoreAt?"分断解除から120秒以内":"送信から60秒以内";
+ $("headline").textContent=data.restoreAt?"分断解除から120秒以内の到達と受領通知":"60秒以内の到達と受領通知";
+ if(!data.values[method])method=data.values.municipal?"municipal":Object.keys(data.values)[0];
+ $("desc").replaceChildren(...data.desc.map(t=>el("span","",t)));
+ const sample=data.values[method].all;
+ $("sample").textContent=sample.seeds+"試行　各方式 "+labelNum(sample.n)+"通"+(sample.seeds<8?"　少数試行の参考値":"");
+ $("example").textContent="表示例　試行番号 "+data.seed;
+ post.replaceChildren();$("modes").replaceChildren();
+ data.posts.forEach((p,i)=>addOption(post,i,(i+1)+"通目　#"+p.src+" → #"+p.dest+"　"+(p.hops?p.hops+"区間":"経路なし")));
+ post.selectedIndex=index;
+ for(const [m,d] of Object.entries(data.values)){
+  const s=period(d.all), btn=el("button","mode"), row=el("span","line"), met=el("span","metrics");
+  btn.type="button";btn.dataset.mode=m;btn.addEventListener("click",()=>{method=m;showMethod();if(matchMedia("(max-width:840px)").matches)$("trace").scrollIntoView()});
+  row.append(el("b","",names[m]),el("span","tag","経路を見る"));
+  for(const [label,v] of [["通知",percent(s.s60_pct)],["10分で到達",percent(s.d600_pct)],["送信時間/通",unit(s.air_per_post_s)]]){
+   const n=el("span","",label);n.append(el("strong","",v));met.append(n)
+  }
+  const n=el("span","line");
+  n.append(el("strong","num",percent(s.d60_pct)),el("span","small",labelNum(s.d60)+"通が到達"));
+  btn.append(row,n,bar(s),met);$("modes").append(btn)
+ }
+ showMethod()
+}
+function stationGrid(stations){
+ const grid=$("deskGrid"), details=$("deskBreakdown");
+ grid.replaceChildren();details.hidden=stations.length<2;
+ if(details.hidden)return;
+ function select(s){
+  for(const b of grid.children)b.setAttribute("aria-pressed",String(Number(b.dataset.station)===s.station));
+  $("stationNote").textContent="#"+s.station+" 宛ての全"+s.n+"通のうち、60秒以内に"+s.d60+"通到達、うち"+s.s60+"通は受領通知あり。10分以内に"+s.d600+"通到達。";
+  const i=data.posts.findIndex(p=>p.dest===s.station);
+  $("deskExample").hidden=i<0;
+  $("deskExample").onclick=()=>{
+   if(i<0)return;
+   post.selectedIndex=i;showMessage();$("trace").scrollIntoView({block:"start"});
+  };
+ }
+ for(const s of stations){
+  const b=el("button");b.type="button";b.dataset.station=s.station;
+  b.style.gridColumn=String(1+(s.station-985)%4);
+  b.style.gridRow=String(1+Math.floor((s.station-985)/4));
+  b.append(el("span","","#"+s.station),el("strong","",percent(s.d60_pct)),bar(s));
+  b.onclick=()=>select(s);grid.append(b);
+ }
+ select(stations.find(s=>s.station===data.posts[index].dest)||stations[0])
+}
+function showMethod(){
+ for(const btn of $("modes").children){
+  const here=btn.dataset.mode===method;
+  btn.setAttribute("aria-pressed",String(here));btn.querySelector(".tag").textContent=here?"選択中":"経路を見る"
+ }
+ const m=data.values[method], comp=period(m.diff.mobile);
+ const overall=m.all;
+ $("outcomeTitle").textContent="10分以内の到達 "+percent(overall.d600_pct)+"　通知 "+percent(overall.s600_pct);
+ $("outcomeCounts").textContent=names[method]+"　全"+overall.n+"通のうち、通知あり "+overall.s600+"通、届いたが通知なし "+overall.no_ack600+"通、未到達 "+(overall.n-overall.d600)+"通。";
+ $("outcomeRows").replaceChildren();
+ for(const row of m.windows){
+  const line=document.createElement("tr");
+  line.append(el("th","",row.start_s/60+"〜"+row.end_exclusive_s/60+"分"));
+  line.firstChild.scope="row";
+  for(const n of [row.n,row.d600,row.s600])line.append(el("td","",String(n)));
+  $("outcomeRows").append(line);
+ }
+ const travel=m.movement;
+ $("assignment").hidden=!m.assignment;
+ if(m.assignment){
+  const a=m.assignment, single=scenario.value==="city_one";
+  $("deskCounts").textContent="60秒で到達　1局受付 "+a.single_d60+"通 ／ 16局受付 "+a.local_d60+"通（各"+a.n+"通）。同じ人が同じ時刻に、指定された受付へ送ります。";
+  $("switchDesk").textContent=single?"この投稿を16局受付で見る":"この投稿を1局受付で見る";
+ }
+ const filters={
+  missingAck:r=>r.d!=null&&r.d<=600&&(r.s==null||r.s>600),
+  noDelivery:r=>r.d==null||r.d>600,
+  roaming:(r,i)=>travel.city&&data.posts[i].src%5===0,
+  switched:(r,i)=>data.posts[i].home&&data.posts[i].home!==data.posts[i].dest
+ };
+ let available=0;
+ for(const [id,match] of Object.entries(filters)){
+  const button=$(id), list=m.sample;
+  button.hidden=!list.some(match);
+  if(!button.hidden)available++;
+  button.onclick=()=>{
+   for(let j=1;j<=list.length;j++){
+    const i=(index+j)%list.length;
+    if(match(list[i],i)){post.selectedIndex=i;showMessage();break}
+   }
+  }
+ }
+ $("examples").hidden=!available;
+ $("travel").hidden=!travel.city;
+ const alt=data.reception;
+ $("candidates").hidden=!alt;
+ if(alt)$("candidates").textContent="全"+labelNum(alt.n)+"通のうち"+labelNum(alt.signals)+"通で候補が表示され、"+labelNum(alt.changes)+"通が受付を変更。60秒で到達したのは担当局を維持すると"+labelNum(alt.fixed_d60)+"通、候補を選ぶと"+labelNum(alt.choice_d60)+"通でした。";
+ const notice=data.notice;
+ $("compareNotice").hidden=$("noticeCounts").hidden=!notice||!["municipal","district7"].includes(method);
+ if(notice){
+  $("noticeCounts").textContent="担当局を維持した全"+labelNum(notice.n)+"通で比較。60秒以内の到達は担当1局を登録すると"+labelNum(notice.plain_d60)+"通、16局を登録して受付の通知を中継すると"+labelNum(notice.notice_d60)+"通です。";
+  $("compareNotice").textContent=scenario.value===notice.plain_case?"通知を出した場合の同じ投稿を見る":"担当1局を登録した場合の同じ投稿を見る";
+ }
+ stationGrid(m.stations);
+ if(travel.city)$("travelled").textContent=[["地区内",travel.district],["市域全体",travel.city]]
+   .map(([label,stats])=>label+"　"+percent(stats.d60_pct)+"（"+stats.d60+" / "+stats.n+" 通）").join("　／　");
+ $("selectedMode").textContent=names[method];
+ $("delta").textContent=comp?"従来比　到達 "+signed(comp.d60_pp)+"ポイント　通知 "+signed(comp.s60_pp)+"ポイント":"上の方式を選ぶと、距離別の結果と経路を切り替えられます。";
+ $("interval").textContent=comp&&comp.d60_low!==""?"到達率の差の95%区間　"+signed(comp.d60_low)+" 〜 "+signed(comp.d60_high)+"ポイント（同じ試行を組にした再標本化）":"";
+ $("distances").replaceChildren();$("distanceTitle").textContent="送信時の距離別　"+names[method];
+ for(const [b,desc] of Object.entries(bands)){
+  const d=period(m.distance[b]);if(!d)continue;
+  const row=el("div","drow"),label=el("div","dlabel",desc);label.append(el("div","small",d.n+"通"));
+  row.append(label,bar(d),el("strong","",percent(d.d60_pct)));$("distances").append(row)
+ }
+ showMessage()
+}
+function showMessage(){
+ stop();index=Number(post.value);
+ const p=data.posts[index], r=current();
+ pulseList=unpack(data.values[method].pulses?.[index]);
+ firstReturn=pulseList?.find(e=>e[3])?.[0];
+ $("ackSent").hidden=firstReturn==null;
+ $("stepControls").hidden=$("latest").hidden=!pulseList?.length;
+ $("options").hidden=!p.home;
+ if(p.home){
+  $("advice").textContent="担当 #"+p.home+"　"+(p.hint?"送信10秒前の候補 #"+p.hint+"（"+p.age+"秒前に受信・中継"+p.via+"回）":"送信10秒前に候補なし")+"。この例では #"+p.dest+" へ送信。";
+  $("compareChoice").hidden=!data.reception;
+  $("compareChoice").textContent=scenario.value===data.reception?.choice_case?"担当局を維持した場合を見る":"通知を見て選んだ場合を見る";
+ }
+ const reached=r.d!=null&&r.d<=600, sign=r.s!=null&&r.s<=600;
+ $("result").textContent=(reached?unit(r.d)+"で到達":"10分内の到達なし")+"　／　"+(sign?unit(r.s)+"で通知":"10分内の通知なし");
+ $("path").textContent=reached&&r.path.length?r.path.map(a=>"#"+a).join(" → "):reached?"到達時の中継列は未記録":"経路を確認できませんでした";
+ $("initial").textContent=(p.hops?"開始時の最短 "+p.hops+"区間":"開始時に経路なし")+"　・　送信箱からの再送 "+r.again+"回";
+ const lastPulse=(pulses()?.at(-1)?.[1]??0)/100;
+ end=sign?Math.min(600,Math.max(60,r.s,lastPulse)):600;
+ $("finish").textContent=reached?"受信時":"10分後";
+ $("acked").hidden=!sign;
+ $("pulseInfo").hidden=$("pulseHelp").hidden=!pulses();
+ slider.max=String(Math.ceil(end*100)/100);
+ setTime(reached?r.d:end)
+}
+function position(points,t){
+ let j=0;while(j+1<points.length&&points[j+1][0]<=t)j++;
+ const a=points[j],b=points[j+1];if(!b)return [a[1],a[2]];
+ const u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));
+ return [a[1]+u*(b[1]-a[1]),a[2]+u*(b[2]-a[2])]
+}
+function draw(){
+ const p=data.posts[index], r=current(), at=p.t+elapsed, dpr=Math.min(3,devicePixelRatio||1);
+ const w=Math.round(canvas.getBoundingClientRect().width);if(!w)return;
+ if(canvas.width!==Math.round(w*dpr)){canvas.width=Math.round(w*dpr);canvas.height=canvas.width}
+ const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,w);
+ const theme=getComputedStyle(document.documentElement), color=n=>theme.getPropertyValue("--"+n).trim();
+ const pad=18, path=r.d!=null&&elapsed>=r.d-1e-5?r.path:[];
+ const locations=data.tracks.map(track=>position(track,at));
+ const markers=new Set([p.src,p.dest,...path]);
+ let span=data.side, left=0, top=0;
+ if(zoomed){
+  const bounds=[...markers].map(i=>locations[i-1]);
+  const xs=bounds.map(pt=>pt[0]),ys=bounds.map(pt=>pt[1]);
+  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+  span=Math.min(data.side,Math.max(80,data.side/12,1.28*(xmax-xmin),1.28*(ymax-ymin)));
+  const clamp=x=>Math.max(0,Math.min(x,data.side-span));
+  left=clamp((xmin+xmax-span)/2);top=clamp((ymin+ymax-span)/2);
+ }
+ const scale=(w-2*pad)/span, px=x=>pad+(x-left)*scale, py=y=>pad+(y-top)*scale;
+ const pts=locations.map(([x,y])=>[px(x),py(y)]);
+ const xyz=i=>pts[i-1];
+ $("extent").textContent=(zoomed?"選択経路　":"全域　")+labelNum(Math.round(span))+" m 四方";
+ function stroke(a,b,style,size,dash=[]){
+  ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineWidth=size;ctx.strokeStyle=style;ctx.stroke();ctx.setLineDash([])
+ }
+ function point(a,fill,rad,square=false,ring=false){
+  const [x,y]=xyz(a);ctx.beginPath();
+  if(square)ctx.rect(x-rad,y-rad,rad*2,rad*2);else ctx.arc(x,y,rad,0,Math.PI*2);
+  ctx.fillStyle=fill;ctx.fill();if(ring){ctx.lineWidth=1.8;ctx.strokeStyle=color("card");ctx.stroke()}
+ }
+ const bgDot=color("dot"), tick=color("edge"), tint=color("sea");
+ ctx.lineCap="round";ctx.lineJoin="round";
+ const divisions=data.values[method].movement.city?4:5;
+ for(let i=0;i<=divisions;i++){
+  const v=data.side*i/divisions;
+  if(v>=top&&v<=top+span)stroke([pad,py(v)],[w-pad,py(v)],tick,.65);
+  if(v>=left&&v<=left+span)stroke([px(v),pad],[px(v),w-pad],tick,.65)
+ }
+ const barrier=px(data.side/2);
+ if(data.restoreAt && at<data.restoreAt && barrier>=pad && barrier<=w-pad)stroke([barrier,pad],[barrier,w-pad],"#d2533b",3,[6,4]);
+ ctx.globalAlpha=zoomed ? .32 : data.tracks.length>230 ? .55 : .65;
+ for(let a=1;a<=pts.length;a++){
+  const [x,y]=xyz(a);
+  if(!markers.has(a)&&x>=pad&&y>=pad&&x<=w-pad&&y<=w-pad)point(a,bgDot,pts.length>600?1.35:pts.length>225?1.8:2.55);
+ }
+ ctx.globalAlpha=1;
+ const list=pulses();
+ if(list){
+  let dataCount=0,ackCount=0;
+  for(const [t0,t1,a,reply] of list){
+   const now=elapsed*100;if(now+1e-6<t0)break;
+   if(reply)ackCount++;else dataCount++;
+   const left=(now-t1)/Math.max(80,end*5);
+   if(left>=1)continue;
+   const [x,y]=xyz(a);
+   ctx.beginPath();ctx.arc(x,y,9+9*Math.max(0,left),0,Math.PI*2);
+   ctx.strokeStyle=reply?color("dest"):color("src");
+    ctx.globalAlpha=(zoomed ? .48 : .92)*(1-Math.max(0,left));ctx.lineWidth=zoomed?1.3:2;ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  const n1=el("i","key"), n2=el("i","key return");
+  $("pulseInfo").replaceChildren(n1," 本文 "+dataCount+"回　",n2," 受領通知 "+ackCount+"回（累計送信）");
+ }
+ if(path.length>1){
+  for(let i=1;i<path.length;i++){
+   const [x,y]=xyz(path[i-1]),[xx,yy]=xyz(path[i]);
+   stroke([x,y],[xx,yy],color("card"),5);stroke([x,y],[xx,yy],tint,2.6);
+   const length=Math.hypot(xx-x,yy-y);
+   if(length>23){
+    const a=Math.atan2(yy-y,xx-x),t=(length-9)/length, x1=x+(xx-x)*t,y1=y+(yy-y)*t;
+    for(const v of [-.55,.55])stroke([x1-5*Math.cos(a+v),y1-5*Math.sin(a+v)],[x1,y1],tint,2.3)
+   }
+  }
+  for(const a of path.slice(1,-1))point(a,tint,5,false,true)
+ }
+ point(p.src,color("src"),7.5,false,true);point(p.dest,color("dest"),7,true,true);
+ ctx.font="bold 12px system-ui";ctx.textBaseline="middle";
+ const occupied=[...markers].map(a=>{const [x,y]=xyz(a);return[x-8,y-8,x+8,y+8]});
+ for(const a of markers){
+  const [x,y]=xyz(a),label="#"+a,tw=ctx.measureText(label).width+6,th=18;
+  for(const [l,t] of [[x-tw/2,y-30],[x-tw/2,y+10],[x+11,y-9],[x-11-tw,y-9]]){
+   if(l<0||t<0||l+tw>w||t+th>w||occupied.some(([l1,t1,r1,b1])=>l<r1&&l+tw>l1&&t<b1&&t+th>t1))continue;
+   ctx.fillStyle=color("paper");ctx.fillRect(l,t,tw,th);ctx.fillStyle=color(a===p.src?"src":a===p.dest?"dest":"sea");
+   ctx.fillText(label,l+3,t+9);occupied.push([l,t,l+tw,t+th]);break
+  }
+ }
+ canvas.setAttribute("aria-label",p.src+"番局から"+p.dest+"番局。"+(path.length?"受信した順路 "+path.join("、"):"移動中の局配置"))
+}
+function setTime(s){
+ elapsed=Math.min(end,Math.max(0,s));slider.value=String(elapsed);$("elapsed").textContent=unit(elapsed);
+ if(pulseList?.length){
+  const now=elapsed*100, epsilon=1e-6;
+  let latest=null, peers=0;
+  previousTx=nextTx=null;
+  for(const event of pulseList){
+   if(event[0]>now+epsilon){nextTx=event[0];break}
+   if(event[0]<now-epsilon)previousTx=event[0];
+   peers=latest?.[0]===event[0]?peers+1:1;latest=event
+  }
+  $("previousTx").disabled=previousTx==null;
+  $("nextTx").disabled=nextTx==null;
+  $("latest").textContent=latest
+   ? "直近の送信　"+(latest[0]/100).toFixed(2)+"秒　#"+latest[2]+" の"+(latest[3]?"受領通知":"本文")+(peers>1?"（同時に計"+peers+"件）":"")
+   : "まだ無線送信の記録はありません。";
+ }
+ const r=current();
+ $("moment").textContent=elapsed===0?"送信時の局配置":r.s!=null&&elapsed>=r.s-1e-5?"受領通知が送信元に到着":r.d!=null&&elapsed>=r.d-1e-5?"宛先の受信箱に到着":elapsed>=600?"10分以内の到達は確認できません":"宛先への到達はまだ確認できません";
+ if(data.restoreAt){
+  const remains=data.restoreAt-data.posts[index].t-elapsed;
+  $("moment").textContent=(remains>0?"分断中　解除まで"+unit(remains):"分断解除から"+unit(-remains))+"　"+$("moment").textContent;
+ }
+ draw()
+}
+function stop(){
+ if(timer)cancelAnimationFrame(timer);timer=0;$("play").textContent="再生"
+}
+$("play").onclick=()=>{
+ if(timer){stop();return}
+ if(elapsed>=end-.01||Math.abs(current().d-elapsed)<.01||Math.abs(current().s-elapsed)<.01)setTime(0);
+ const t0=performance.now(),from=elapsed;
+ $("play").textContent="停止";
+ function tick(t){
+  setTime(from+Math.max(0,t-t0)*end/8000);
+  if(elapsed<end)timer=requestAnimationFrame(tick);else stop()
+ }
+ timer=requestAnimationFrame(tick)
+};
+$("start").onclick=()=>{stop();setTime(0)};$("finish").onclick=()=>{stop();setTime(current().d??end)};
+$("acked").onclick=()=>{stop();setTime(current().s??end)};
+$("ackSent").onclick=()=>{if(firstReturn!=null){stop();setTime(firstReturn/100)}};
+$("previousTx").onclick=()=>{if(previousTx!=null){stop();setTime(previousTx/100)}};
+$("nextTx").onclick=()=>{if(nextTx!=null){stop();setTime(nextTx/100)}};
+$("restored").onclick=()=>{stop();setTime(data.restoreAt-data.posts[index].t)};
+slider.oninput=()=>{stop();setTime(Number(slider.value))};
+post.onchange=showMessage;scenario.onchange=()=>scenarioChange();
+$("compareChoice").onclick=()=>{
+ if(!data.reception)return;
+ const {fixed_case,choice_case}=data.reception;
+ scenario.value=scenario.value===choice_case?fixed_case:choice_case;
+ scenarioChange(true);
+};
+$("compareNotice").onclick=()=>{
+ if(!data.notice)return;
+ const {plain_case,notice_case}=data.notice;
+ scenario.value=scenario.value===plain_case?notice_case:plain_case;
+ scenarioChange(true);
+};
+$("switchDesk").onclick=()=>{
+ if(!data.values[method].assignment)return;
+ scenario.value=scenario.value==="city_one"?"city_local":"city_one";
+ scenarioChange(true);
+};
+for(const [key,entry] of Object.entries(DATA))addOption(scenario,key,entry.title);
+for(const [key,label] of [["city_local","16局で受付"],["city_one","1局で受付"],["city_choice","受付を選ぶ"],["city_all","984局が報告"],["city_all_choice","混雑時に選ぶ"],["area1000","広域で個別通信"],["rejoin100","分断と復帰"]]){
+ if(!DATA[key])continue;
+ const button=el("button","",label);
+ button.type="button";button.dataset.scenario=key;
+ button.onclick=()=>{
+  const paired=!!data.values[method].assignment&&!!DATA[key].values[method]?.assignment;
+  scenario.value=key;scenarioChange(paired)
+ };
+ $("shortcuts").append(button);
+}
+$("shortcuts").hidden=$("shortcuts").childElementCount<2;
+if(DATA.city_local)scenario.value="city_local";
+else if(DATA.area100)scenario.value="area100";
+scenarioChange();
+new ResizeObserver(draw).observe(canvas);
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",draw);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+</script>
+</body>
+</html>

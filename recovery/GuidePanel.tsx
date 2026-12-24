@@ -5,6 +5,9 @@ import { EVIDENCE, type Zone } from "./contact";
 import { ageLabel, distanceLabel, type Fix } from "./geo";
 import { AS_OF, CATALOG, HAZARD, instructions, sections, signalOnRoute, type Plan, type Route, type Site } from "./route";
 import { Button, C, Notice, s } from "./ui";
+import type { StationScene } from "./drill";
+import { observationNote, stationEvidence, stationSource } from "./station";
+import type { StationHint } from "./stationRoute";
 
 export function PositionPicker({ locating, gps, manual, problem, ready, fix }: {
   locating: boolean; gps(): void; manual(): void; problem: string; ready: boolean; fix: Fix | null;
@@ -27,8 +30,12 @@ type Props = {
   selected: Site | null; choose(site: Site | null): void; hazard: number; setHazard(h: number): void;
   noSteps: boolean; toggleSteps(): void; addBlock(): void; localBlocks: number; undo(): void;
   showConnection(): void; editLocation?: React.ReactNode; changed: boolean; arrival: boolean;
+  hint: StationHint | null; hasStations: boolean; scene: StationScene;
+  slow: boolean; togglePace(): void;
+  onStations(): void; setScene(scene: StationScene): void;
 };
 export function GuidePanel({ plan, route, now, zones, explain, training, fix, selected, choose, hazard, setHazard,
+  hint, hasStations, scene, setScene, onStations, slow, togglePace,
   noSteps, toggleSteps, addBlock, localBlocks, undo, showConnection, editLocation, changed, arrival }: Props) {
   const [edit, open] = useState(!hazard);
   const [all, list] = useState(false);
@@ -73,10 +80,36 @@ export function GuidePanel({ plan, route, now, zones, explain, training, fix, se
           終点から施設の登録地点まで{route.endGap < 10 ? "10 m未満" : "約" + distanceLabel(route.endGap)}。入口は現地で確認してください。
           {route.steps ? "階段を含みます。" : ""}</Text>
       </View>
+      {hint ? <View style={[s.border,{borderColor:"#AE8BBB",backgroundColor:"#FBF7FE"}]} testID="station-hint">
+        <View style={s.row}><RadioTower color="#70377E" size={20} />
+          <Text style={[s.title,s.fill,{color:"#70377E"}]}>{hint.distance<15 ? (fix?.source === "manual" ? "出発点付近" : "この付近") : "道沿い約" + distanceLabel(hint.distance) + "先"}に局の観測区画</Text></View>
+        <Text style={s.body}>局 #{hint.station.station}　{stationEvidence(hint.station)}</Text>
+        <Text style={s.caption}>{stationSource(hint.station)}・{ageLabel(hint.station.at,now)}。青線の紫の縁は約100 m四方の区画を通る部分です。{observationNote(hint.station)}</Text>
+        <Text style={s.caption}>今いる場所でつながることもあります。接続は安全を確保してから。電波を探して立ち止まったり迂回したりしないでください。</Text>
+        {!training && <Button label={hint.distance < 35 ? "付近の通信状況を確認" : "今いる場所の通信状況を確認"} tone="outline"
+          onPress={showConnection} small />}
+      </View> : (hasStations || training) && <Notice icon={RadioTower}>
+        {scene === "stale" && training ? "局の観測から4分が過ぎました。" : ""}今の道沿いに案内できる局の記録はありません。避難を続けてください。
+      </Notice>}
+      {(training || hasStations) && <View style={s.group}>
+        <Text style={s.caption}>到着前に古くなりそうな記録は案内から外します。歩く速さは案内の絞り込みにだけ使います。</Text>
+        <View style={s.wrap}>
+          <Button label="通常の歩行" small selected={!slow} tone={!slow?"navy":"outline"} onPress={() => { if(slow) togglePace(); }} />
+          <Button label="ゆっくり歩く" small selected={slow} tone={slow?"navy":"outline"} onPress={() => { if(!slow) togglePace(); }} />
+        </View>
+      </View>}
+      {training && <View style={s.group}>
+        <Text style={s.eyebrow}>訓練　局の位置共有を試す</Text>
+        <View style={s.wrap}>
+          {(["normal","moved","stale"] as const).map((item,i) =>
+            <Button key={item} small selected={item===scene} tone={scene===item?"navy":"outline"}
+              label={["共有あり","局が移動","4分経過"][i]} onPress={() => setScene(item)} />)}
+        </View>
+      </View>}
       {match ? <Notice icon={RadioTower} tone="good">
         {match.distance < 15 ? "この付近" : "道沿い約" + distanceLabel(match.distance) + "先"}で{EVIDENCE[match.zone.kind]}の記録（{ageLabel(match.zone.at,now)}）。
         避難中に立ち止まったり、電波を探して迂回したりしないでください。
-      </Notice> : <Notice icon={RadioTower}>経路上に新しい通信成功の記録はありません。通信を待たず、避難を優先してください。</Notice>}
+      </Notice> : !hint && <Notice icon={RadioTower}>経路上に新しい通信成功の記録はありません。通信を待たず、避難を優先してください。</Notice>}
       {training && <Text style={s.caption}>訓練用の通信・危険情報です。実際の安全や通行可否は確認できません。</Text>}
       {!nearby && <View style={s.group}>
         <Button label={details ? "道順を閉じる" : "道順の目安を見る"} icon={Compass} small tone="outline"
@@ -85,11 +118,13 @@ export function GuidePanel({ plan, route, now, zones, explain, training, fix, se
           <Text style={s.caption}>青線の始点から順に、道の方角が変わる区間を表示します。地図の上が北です。距離は概算です。</Text>
           {sections(route.path).map((leg,i) => {
             const signal = match && match.distance >= leg.offset && match.distance < leg.offset + leg.length;
+            const station = hint && hint.offset >= leg.offset && hint.offset < leg.offset + leg.length;
             return <View key={i} style={s.row}>
               <Text style={[s.label,{color:C.muted,width:23}]}>{i+1}</Text>
               <Text style={[s.body,{fontWeight:"700",width:44}]}>{leg.heading}</Text>
               <Text style={[s.body,s.fill]}>{leg.length < 10 ? "10 m未満" : "約" + distanceLabel(leg.length)}</Text>
-              {signal && <Button small tone="soft" label="通信記録" onPress={() => explain(match.zone)} />}
+              {station ? <Text style={[s.label,{color:"#70377E"}]}>局の区画</Text> :
+                signal && <Button small tone="soft" label="通信記録" onPress={() => explain(match.zone)} />}
             </View>;
           })}
           <Text style={s.caption}>終点から先の道と入口は未確認です。</Text>
@@ -104,6 +139,7 @@ export function GuidePanel({ plan, route, now, zones, explain, training, fix, se
         {plan.candidates.slice(0,4).map(site => <Text key={site.name+site.lat} style={s.caption}>{site.name}　{site.address}</Text>)}
       </View>}
     </>}
+    {!training && <Button small tone="outline" label="局の区画を共有・受け取る" onPress={onStations} />}
     <View style={s.rule} />
     <View style={s.group}>
       <Text style={s.title}>経路の条件</Text>

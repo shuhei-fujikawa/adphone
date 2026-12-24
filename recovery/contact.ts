@@ -9,10 +9,12 @@ export type Peer = {
   announcement?: {seconds: number; hops: number};
 };
 export type Gateway = { addr: number; name?: string; routing?: string; group?: boolean;
+  map_desk?: number; map_listen?: boolean; map_boot?: string;
   contact_stations?: number[]; node_pages?: number; mobile_routing?: string;
+  area_hops?: number;
   extended_unicast?: boolean; return_receipts?: boolean; hop_limit?: number };
 export type Transfer = { state: DeliveryState; updatedAt: number };
-export type Action = "probe" | "share" | "message" | "report";
+export type Action = "probe" | "share" | "message" | "report" | "station";
 export type Receipt = {
   action: Action; session: number; key: string; at: number; gateway: number; to?: number;
 };
@@ -27,6 +29,7 @@ export type Receiver = {
 };
 export type Device = { id: string; name: string | null; rssi: number | null };
 export type Radio = Receiver & {
+  mapFrames?: string[];
   stationInbox?: import("./report").StationReport[];
   session: number;
   devices: Device[];
@@ -37,7 +40,7 @@ export type Radio = Receiver & {
   disconnect(): Promise<void>;
   requestNodes(): Promise<void>;
   send(text: string, key: string, to?: number): Promise<string | null>;
-  listen(handler: (body: string) => void): () => void;
+  listen(handler: (body: string, source: number) => void): () => void;
 };
 export function network(connected?: boolean | null, reachable?: boolean | null): Internet {
   if (connected === false || reachable === false) return "down";

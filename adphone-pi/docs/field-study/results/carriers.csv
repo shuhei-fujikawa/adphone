@@ -1,0 +1,9 @@
+case,mode,trials,posts,original,ack,other_only,both,nowhere
+city1000,carry,3,300,153,115,14,1,133
+city1000,dispatch,3,300,156,113,6,2,138
+free1000,carry,3,300,12,7,149,6,139
+free1000,dispatch,3,300,10,7,50,2,240
+town10000,carry,1,1000,6,3,586,4,408
+town10000,dispatch,1,1000,6,4,175,2,819
+wards10000,carry,1,1000,733,683,146,136,121
+wards10000,dispatch,1,1000,754,686,56,156,190

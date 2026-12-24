@@ -1,0 +1,14 @@
+{
+  "linked": {
+    "ack_s": 2.404,
+    "arrived_s": 1.823,
+    "connected": true,
+    "relay": true
+  },
+  "split": {
+    "ack_s": null,
+    "arrived_s": null,
+    "connected": false,
+    "relay": true
+  }
+}

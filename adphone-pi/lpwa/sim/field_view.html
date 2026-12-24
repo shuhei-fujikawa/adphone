@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>アドフォン｜移動局の通信実験</title>
+<style>
+:root{--ink:#102e35;--muted:#4c656c;--paper:#f3f6f5;--edge:#d8e2e0;--teal:#006962;--blue:#345990;--light:#dbf3ed;--sand:#ffe9ca;--rust:#88400a;--red:#af3d28;--panel:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ol,ul{margin:0}a{color:var(--teal);text-underline-offset:.25em}
+header{background:#092f37;color:white}header .wrap{padding-block:28px 32px;position:relative}
+.wrap{width:min(1120px,94%);margin:auto}
+.eyebrow,.badge,.brand{font-weight:700;letter-spacing:.06em}
+.brand{display:flex;align-items:center;gap:12px;color:#c8ebe8;font-size:13px;flex-wrap:wrap}
+.brand svg{width:36px;height:34px}.brand .stamp{margin-left:auto;font-weight:500;letter-spacing:0}
+h1{font-size:clamp(24px,4vw,39px);line-height:1.4;margin:16px 0 6px;letter-spacing:.015em}
+header p{color:#d8e9e9;font-size:14px}
+nav{background:white;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:28px;overflow-x:auto;scrollbar-width:thin}
+button,select,input{font:inherit;color:inherit;accent-color:var(--teal)}button,select{min-height:44px;cursor:pointer;border:1px solid var(--edge);border-radius:9px;background:white;padding:7px 13px;line-height:1.5}
+button:hover{background:#e9f5f2}button:disabled{cursor:default;opacity:.6}
+:focus-visible{outline:3px solid #bf6d00;outline-offset:-2px}
+nav button{white-space:nowrap;flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;min-height:56px;padding:0 3px;font-weight:600;color:var(--muted)}
+nav button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+main{padding-block:22px 36px}
+.row,.split,.stats,.controls,.half,.steps{display:grid;gap:16px}
+.row>*,.split>*,.controls>*,.half>*,.steps>*{min-width:0}
+article.row{display:block}
+article.row>.controls,article>p+.controls,article>label,.controls+.note{margin-top:12px}
+.row{margin-top:16px}.row:first-child{margin-top:0}.split{grid-template-columns:1.5fr 1fr}.half{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.controls{grid-template-columns:repeat(auto-fit,minmax(min(208px,100%),1fr));gap:12px;align-items:end}
+article,.card,.panel{border:1px solid var(--edge);background:white;border-radius:16px;padding:22px;min-width:0}
+.panel{padding:18px 22px}.panel .controls{margin-bottom:10px}
+select{width:100%;max-width:100%;text-overflow:ellipsis;font-size:16px;display:block;padding-left:10px;border-color:#a9bbb9}
+label{display:block;font-size:13px;color:var(--muted);font-weight:600;min-width:0}label select{margin-top:5px;color:var(--ink);font-weight:600}
+h2{font-size:21px;line-height:1.5;letter-spacing:.01em;margin-bottom:9px}
+h3{font-size:16px;margin-bottom:6px}
+small,.note,figcaption{color:var(--muted);font-size:13px;line-height:1.7}
+.note a{font-weight:600}
+strong{font-weight:700}
+article p+p,li+li{margin-top:8px}
+.minor{color:var(--muted);font-size:14px}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;background:var(--light);color:var(--teal);font-size:12px;letter-spacing:0}
+.badge.amber,.call{background:#fff2df;color:#763b08}
+.call{padding:15px 18px;border-left:4px solid #ca751f;border-radius:5px 12px 12px 5px;font-size:14px}
+.eyebrow{font-size:12px;color:var(--teal);margin-bottom:8px}
+.card .value{font-weight:700;font-size:clamp(31px,4vw,42px);line-height:1.3;letter-spacing:-.025em;margin:5px 0;color:var(--teal)}.card:nth-child(3) .value{color:var(--blue)}
+.value span{font-size:17px;letter-spacing:0;margin-left:3px}
+.track{height:12px;display:flex;border-radius:4px;margin-top:12px;overflow:hidden;background:#e6edeb}.track>i{display:block}.teal{background:var(--teal)}.blue{background:var(--blue)}.orange{background:#ce7c20}.grey{background:#e6edeb}
+.barrow{margin:14px 0}.barrow>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.barrow .track{margin:5px 0 0}.barrow b{white-space:nowrap}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:9px;font-size:14px}
+.kv>div{display:contents}.kv span{color:var(--muted)}.kv b{text-align:right}
+.subtle{background:#f3f8f7;border-radius:10px;padding:12px 16px;margin-top:14px}
+.scroller{max-width:100%;overflow-x:auto;margin:10px 0 8px;scrollbar-width:thin}
+table{width:100%;border-spacing:0;font-size:14px;text-align:right;white-space:nowrap}
+th,td{padding:12px 13px;border-bottom:1px solid #e1e9e8}
+th{font-size:12px;font-weight:600;color:var(--muted);background:#f3f7f6}
+th:first-child,td:first-child{position:sticky;left:0;text-align:left;background:white}
+th:first-child{background:#f3f7f6}
+tr.picked td{background:var(--light);font-weight:700}
+td button{background:transparent;padding:3px 0;min-height:34px;border:none;color:var(--teal);text-decoration:underline;text-underline-offset:.24em}
+details{margin-top:8px}summary{cursor:pointer;color:var(--teal);font-weight:700;padding:7px 0}
+ul,ol{padding-left:1.3em}li{line-height:1.8}
+details ul{font-size:14px;margin-top:8px}
+#diagram{display:block;width:100%;max-height:320px;margin:0 auto;background:#f2f8f7;border-radius:12px}
+.timeline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.timeline button{flex:1;padding-inline:7px;white-space:nowrap}
+input[type=range]{width:100%;margin:0;min-height:44px}
+.time{color:var(--teal);font-weight:700;font-size:21px}
+.log{max-height:292px;overflow:auto;margin:10px 0;font-size:14px;list-style:none;padding:0}
+.log li{display:flex;gap:14px;align-items:baseline;padding:7px 6px;border-bottom:1px solid var(--edge);margin:0}
+.log li:first-child{background:#edf7f5;border-radius:6px}
+.log time{font-weight:600;flex:none;width:62px;text-align:right;font-size:13px}
+.foot{font-size:12px;color:var(--muted);padding:0 0 38px}
+.linklist{display:flex;gap:12px 22px;flex-wrap:wrap;font-weight:600;margin-top:10px;font-size:14px}
+.screenreader{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.chain{list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0}
+.chain li{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;text-align:center;background:var(--light);padding:7px 11px;border-radius:10px;color:var(--teal);font-size:14px}
+.chain li span{font-size:12px}
+.chain li+li{position:relative;margin-left:14px}
+.chain li+li::before{content:"→";position:absolute;left:-18px;top:calc(50% - 12px)}
+.chain li:last-child{background:#e4edf7;color:var(--blue)}
+#facts .split>div{min-width:0}
+@media(max-width:800px){.split,.half{grid-template-columns:1fr}.stats{gap:9px}article,.panel,.card{padding:16px}nav .wrap{gap:18px}.brand .stamp{margin-left:0}.wrap{width:93%}table{font-size:13px}th,td{padding:9px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.controls label:first-child:nth-last-child(3){grid-column:span 2}}
+@media(max-width:580px){header .wrap{padding:20px 0 22px}header p{font-size:13px}main{padding-top:14px}body{font-size:14px}nav .wrap{gap:10px}nav button{font-size:13px;min-height:48px}.stats,.controls{grid-template-columns:1fr}.controls label:first-child:nth-last-child(3){grid-column:auto}.card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}.card h3{margin:0}.card .value{grid-column:2;grid-row:1/3;font-size:29px;margin:0}.card .note{font-size:12px}.card>.track{grid-column:span 2}.note{font-size:12px}h2{font-size:18px}h3{font-size:15px}.row{margin-top:12px;gap:12px}.call{padding:12px}.barrow>div:first-child{font-size:13px}.kv{font-size:13px}.brand{font-size:12px;gap:8px}.brand svg{width:30px}.time{font-size:18px}}
+html{scroll-padding-top:65px}
+@media screen and (max-width:850px){
+  nav .wrap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;overflow:visible}
+  nav button{grid-column:span 3;min-width:0;min-height:44px;font-size:clamp(12px,3.3vw,14px);padding:0}
+  nav button:nth-child(-n+3){grid-column:span 4}
+  nav button[aria-pressed=true]{background:#e5f5ef}
+  html{scroll-padding-top:99px}
+}
+@media screen and (max-height:490px){nav{position:relative}html{scroll-padding-top:5px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{nav,.timeline{display:none}.wrap{width:100%}header{color:var(--ink);background:none}header p,.brand{color:var(--muted)}.scroller{overflow:visible}th,td{font-size:10px;padding:4px}article,.card,.panel{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 40 36" aria-hidden="true"><path stroke="#83d5c4" stroke-width="2.4" fill="none" d="M5 27 18 9l15 16z"/><g fill="#dbfbf4"><circle cx="5" cy="27" r="4.7"/><circle cx="18" cy="9" r="5.5"/><circle cx="33" cy="25" r="4.7"/></g></svg> ADREN　/　アドフォン <span class="stamp">2026.12.23　ローカル実験</span></div>
+<h1>移動局の通信実験</h1>
+<p>固定中継局なしの LPWA で、どこまで届けられたか。表示する数値はすべて仮想実験の記録です。</p>
+</div></header>
+<nav aria-label="実験を選ぶ"><div class="wrap" id="tabs"></div></nav>
+<main id="main" class="wrap"></main>
+<div id="ann" class="screenreader" role="status" aria-live="polite"></div>
+<footer class="wrap foot">このページはオフラインで動作します。位置情報・通信機器・外部サーバーにはアクセスしません。実際の通信可否や避難の判断には使えません。</footer>
+<script id="data" type="application/json">__ADREN_FIELD_JSON__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent);
+const $=id=>document.getElementById(id), n=v=>v===""?"―":Number(v).toLocaleString("ja-JP",{maximumFractionDigits:3}),
+  ratio=(a,b)=>b?(a/b*100).toFixed(1)+"%":"―", count=(a,b)=>n(a)+" / "+n(b),
+  fmt=(v,u)=>v===""?"―":n(v)+u, reach=r=>r.desk180, m=r=>r.mode;
+const cases={wards10000:"10,000局・地区中心",town10000:"10,000局・全域移動",wards4096:"4,096局・地区中心",town4096:"4,096局・全域移動",city1000:"1,000局・地区中心",free1000:"1,000局・全域移動",all1000:"1,000局・984人全員が投稿",rush1000:"1,000局・5人ずつ同時投稿",one1000:"1,000局・1件を共有",crowd256:"256局・密集"};
+const mode={quiet:"従来の地図方式",retain:"従来＋代替承認",dispatch:"受付優先",dispatch_choice:"受付優先＋代替承認",dispatch_local:"最少ホップ候補",dispatch_signal:"受信余裕も考慮",community:"初回取得優先",contact:"追加照会",dispatch_distances:"受付優先＋距離表",dispatch_compact:"受付優先＋圧縮表",compact:"従来＋圧縮表",priority:"圧縮表＋取得優先",standard:"従来の地図方式"};
+const note={quiet:"従来の地図専用モードで、最初の担当受付を維持します。",retain:"元の受付への既知経路がないときに、観測済みの別の受付を送信前に全員が承認する仮定です。",
+dispatch:"指定された受付への報告と受領証を優先し、他の局への地図のコピーを抑えます。",dispatch_choice:"受付優先に加え、元の担当への既知経路がないときだけ、別の候補への変更を全員が承認します。",
+dispatch_local:"元の担当への経路があっても観測された最少ホップの受付候補を全員が承認します。",dispatch_signal:"最少ホップで並ぶ候補を最初の区間の受信余裕と鮮度で比べ、全員がその候補を承認します。",
+contact:"未確認の報告の経路が見つからないとき、送信局が1局ずつ非公開で経路を照会します。",community:"受付優先を基に、地図が空の局が最初の投稿を早めに取得できます。",
+compact:"登録受付が256局以下の場合に、近隣の受付への残りホップ数を小さくまとめて共有します。",priority:"従来の圧縮表に最初の地図取得の優先を組み合わせます。",dispatch_compact:"受付優先に圧縮したホップ数の表を追加します。",dispatch_distances:"受付優先に最大9件の宛先と残りホップ数を追加します。"};
+const faults={stable:"経路を維持",change:"中継を即時変更",return45:"45秒分断",return85:"85秒分断",return180:"180秒分断",isolated:"全時間分断",sender_restart:"送信元を再起動",desk_restart:"受付を再起動・隔離",desk_slow10:"受付の時計が10秒遅い",desk_fast10:"受付の時計が10秒速い",desk_fast5:"受付の時計が5秒速い"};
+const intro={city1000:"16地区で受付も歩行。100件中20件は市域全体を移動する人からの投稿。",all1000:"受付16局を除く全員が1回ずつ、0.6秒間隔で投稿。",rush1000:"30秒ごとに5人が同時投稿。",one1000:"投稿は1件だけ。送信者以外の999局に広がったかを899秒後まで観測。",crowd256:"350 m四方を256局が歩行。密集時の干渉を比較。",free1000:"64受付を含む全局が担当地区と無関係に歩行。"};
+const tabs={area:"市域の比較",fixed:"宛先の固定",notice:"1件の共有",fault:"分断と復帰",trace:"経路を再生",base:"通常版",source:"試験条件"};
+const uniq=a=>[...new Set(a)], profile=r=>[r.sf,r.radius,r.budget60].join("-")+(r.nodes===10000&&r.trials===1?"-107":"");
+const descr=r=>(r.nodes===10000?(r.trials===1?"1組":"3組")+"・":"")+"SF"+r.sf+"・"+n(r.radius)+" m・"+n(r.budget60)+" B/分";
+const state={tab:"area",c:"wards10000",p:"9-200-4096",m:"dispatch",int:240,event:"return85",srv:"community",scene:"change",t:0,all:false};
+function select(id,caption,list,val){
+return `<label>${caption}<select id="${id}">${list.map(([k,l])=>`<option value="${k}" ${String(k)===String(val)?"selected":""}>${l}</option>`).join("")}</select></label>`}
+function bind(id,field,coerce=String){$(id).onchange=e=>{state[field]=coerce(e.target.value);render(id)}}
+const title=(t,k)=>`<div class="eyebrow">${k}</div><h2>${t}</h2>`;
+function bar(c,a,b,color="teal"){return `<div class="barrow"><div><span>${c}</span><b>${count(a,b)}　${ratio(a,b)}</b></div><div class="track" aria-hidden="true"><i class="${color}" style="width:${b?100*a/b:0}%"></i></div></div>`}
+function kv(rows){return '<div class="kv">'+rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("")+'</div>'}
+function table(head,rows,sel=-1){return `<div class="scroller" tabindex="0" role="region" aria-label="横にスクロールできる比較表"><table><thead><tr>${head.map(h=>"<th scope='col'>"+h+"</th>").join("")}</tr></thead><tbody>${rows.map((row,i)=>`<tr class="${sel===i?'picked':''}">${row.map(c=>"<td>"+c+"</td>").join("")}</tr>`).join("")}</tbody></table></div>`}
+const card=(s,a,b,sub="",color="teal")=>`<div class="card"><h3>${s}</h3><div class="value">${b?(100*a/b).toFixed(1):"―"}<span>${b?"%":""}</span></div><div class="note">${count(a,b)} ${sub}</div><div class="track" aria-hidden="true"><i class="${color}" style="width:${b?100*a/b:0}%"></i></div></div>`;
+function inspectPosts(trials, options) {
+ const filters={
+  all:["すべて",()=>true],
+  relay:["中継あり",p=>p[5].split("-").length>=3],
+  changed:["宛先変更あり",p=>p[1]!==p[2]],
+  longest:["遠回りの経路",p=>p[9]!=="" && p[7]>p[9]+.001],
+  copy:["差分だけで到達",p=>p[3]!==""&&!p[5]],
+  silent:["到達・確認なし",p=>p[3]!==""&&p[4]===""],
+  missing:["180秒で未達",p=>p[3]===""]
+ };
+ const area=$("inspection");
+ area.innerHTML=select("trial","試行の乱数",trials.map(x=>[D.runs.indexOf(x),x.seed]),D.runs.indexOf(trials[0]))+
+   '<div id="filterWrap"></div><div id="postWrap"></div>';
+ let picked=[];
+ const distance=x=>x===""?"比較不可":n(x)+" m", elapsed=t=>t===""?"―":n(t)+"秒";
+ function detail(){
+  const i=+$("trial").value, run=D.runs[i], j=picked[+$("pick").value], mid=j+2;
+  const [src,dest,old,arr,ack,path,moving,frozen,bestH,bestM]=D.packets[i][j];
+  const route=path?path.split("-"):[];
+  const probes=profile(run)==="9-200-4096"?D.probes[[run.case,run.seed,mid].join("/")]:null;
+  const other=D.other[i+"/"+mid];
+  const leg=route.map((id,step)=>"<li><span>" + (step===0?"送信":step===route.length-1?"受付":"中継")+"</span><strong>局 "+id+"</strong></li>").join("");
+  const comparison=options.map(opt=>{
+    const b=D.runs.findIndex(x=>x.mode===opt.mode&&x.case===run.case&&profile(x)===profile(run)&&x.seed===run.seed);
+    const [a,d,o,t,u,via]=D.packets[b][j];
+    if(a!==src||o!==old)throw Error("unaligned reports");
+    return [mode[opt.mode],"局 "+d+(o!==d?" 変更":""),elapsed(t),elapsed(u),via?via.split("-").length-1+" 区間":"―"];
+  });
+  $("facts").innerHTML=`<div class="split row"><div>
+    <h3>投稿 ${mid}　局 ${src} から局 ${dest} へ</h3>
+    <p class="note">${old===dest?"元の担当受付を指定":"元の担当は局 "+old+"。送信前に別の受付を承認"}。${arr===""?"180秒以内に受付では未受信":ack===""?"受付では受信。送信元に確認は戻らず":"署名付きの受領確認あり"}。</p>
+    ${path?'<ol aria-label="到達した本送信の順路" class="chain">'+leg+'</ol>':'<p class="subtle">'+(arr===""?"受付に到達した本送信の記録はありません。":"差分の取得で届きました。受付に届いた本送信の記録はありません。")+'</p>'}
+    ${other?'<p class="note">'+(other[0]===""?"ほかの登録受付のコピーは観測されず。":"ほかの受付 "+n(other[2])+"局にもコピー。最初は局 "+other[0]+" で "+elapsed(other[1])+"後。正式な受領確認に数えません。")+'</p>':""}
+    ${probes?'<p class="note">元の担当と平均受信強度でつながる区間数は、投稿から0・60・120・180秒後の順に '+probes.map(v=>v===""?"―":v).join(" / ")+"。― は8区間以内に経路なし。</p>":""}
+   </div><div class="subtle">
+    ${kv([["受付で初めて受信",elapsed(arr)],["送信元で受領確認",elapsed(ack)],["通過した区間数",path?route.length-1:"―"],["平均受信強度での最少区間数",bestH||"―"],["送信時ごとの距離合計",path?distance(moving):"―"],["初区間の時刻で固定した距離",path?distance(frozen):"―"],["同じ配置での最短距離",distance(bestM)]])}
+   </div></div>
+   <details><summary>同じ投稿をほかの方式で比較</summary>
+   ${table(["方式","選んだ受付","初回受信","受領確認","本送信"],comparison,options.findIndex(x=>x.mode===run.mode))}
+   <p class="note">送信者と移動条件が同じ独立のシミュレーションです。方式ごとの無線の競合や試行順は一致しません。</p></details>`;
+  $("prevPost").disabled=+$("pick").value===0;
+  $("nextPost").disabled=+$("pick").value===picked.length-1;
+ }
+ function choose(){
+   const all=D.packets[+$("trial").value];
+   picked=all.map((_,i)=>i).filter(i=>filters[$("filter").value][1](all[i]));
+   $("postWrap").innerHTML=select("pick","投稿番号と送信局",picked.map((i,nth)=>[nth,"投稿 "+(i+2)+"　局 "+all[i][0]]),0);
+   $("pick").onchange=detail;
+   detail();
+ }
+ function rebuild(){
+   const all=D.packets[+$("trial").value];
+   const available=Object.entries(filters).map(([k,[label,f]])=>[k,label,all.filter(f).length]).filter(x=>x[2]);
+   const initial=available.some(x=>x[0]==="relay")?"relay":"all";
+   $("filterWrap").innerHTML=select("filter","投稿を絞り込む",available.map(([k,l,c])=>[k,l+"（"+n(c)+"件）"]),initial);
+   $("filter").onchange=choose;
+   choose();
+ }
+ $("trial").onchange=rebuild;
+ for(const [id,step] of [["prevPost",-1],["nextPost",1]]){
+  $(id).onclick=()=>{$("pick").selectedIndex+=step;detail()};
+ }
+ rebuild();
+}
+function area(){
+const s=state, options=[...D.summary.filter(r=>r.trials===3),...D.area107].filter(r=>r.case===s.c);
+const ps=uniq(options.map(profile)).sort((a,b)=>a==="9-200-4096"?-1:b==="9-200-4096"?1:a.localeCompare(b));
+if(!ps.includes(s.p))s.p=ps[0];
+const rows=options.filter(r=>profile(r)===s.p).sort((a,b)=>Object.keys(mode).indexOf(a.mode)-Object.keys(mode).indexOf(b.mode));
+if(!rows.some(r=>r.mode===s.m))s.m=rows.some(r=>r.mode==="dispatch")?"dispatch":rows[0].mode;
+const r=rows.find(x=>x.mode===s.m), N=r.posts;
+const only107=r.nodes===10000&&r.trials===1;
+const match=D.runs.filter(x=>x.case===s.c&&profile(x)===s.p.replace(/-107$/,"")&&x.mode===s.m&&(!only107||x.seed===107));
+const sw=r.switched>0, opp=(only107?D.probes107:D.opportunity).filter(x=>x.case===s.c&&s.p.startsWith("9-200-4096"));
+const copies=D.carriers.filter(x=>x.case===s.c&&x.trials===r.trials&&s.p.startsWith("9-200-4096"));
+const district=D.district_summary.find(x=>x.case===s.c&&x.mode===r.mode&&x.trials===r.trials);
+const cond=intro[s.c]||(s.c.startsWith("wards")?"1つの移動受付と担当15局を1地区とし、15局のうち3局が市域全体を歩行。":"受付を含む全局が担当地区と無関係に市域全体を歩行。");
+const b=sw?`受付を変えた${n(r.switched)}件のうち、変更先に${n(r.alternate_arrived)}件が到達。元の受付を維持して届いたのは${n(r.original_arrived)}件です。`:
+`すべて元の担当受付を宛先にしました。180秒以内に届かなかったのは${n(N-r.desk180)}件です。`;
+$("main").innerHTML=`
+<section class="row panel"><div class="controls">
+${select("case","移動と投稿の条件",Object.entries(cases).filter(([k])=>D.summary.some(g=>g.case===k)),s.c)}
+${select("profile","変調・仮の距離・送信枠",ps.map(k=>[k,descr(options.find(x=>profile(x)===k))]),s.p)}
+${select("mode","経路と配信の方式",rows.map(x=>[x.mode,mode[x.mode]]),s.m)}
+</div><p class="minor">${cond} ${n(r.nodes)}局中、受付${n(r.desks)}局。${n(r.trials)}試行×${n(N/r.trials)}件。${r.trials===1?'<span class="badge amber">乱数1組の参考値</span>':""}</p></section>
+<div class="row"><h2 style="margin:0">投稿から180秒以内の結果</h2></div>
+<div class="row stats">${card("受付に到達",r.desk180,N,"件") }${card("送信元に受領確認",r.ack180,N,"件") }${card("1件以上受信した局",r.receivers180,r.stations,"局","blue")}</div>
+<div class="row call"><p><strong>投稿から180秒以内</strong>　${b}</p><p>${note[r.mode]}</p></div>
+<div class="row split"><article>${title("どこまで届いたか","受付と確認")}
+${bar("120秒以内に受付で受信",r.desk120,N)}
+${bar("180秒以内に受付で受信",r.desk180,N)}
+${bar("うち明示的な報告も到着",r.directed180,N)}
+${bar("署名した確認が送信元へ",r.ack180,N,"blue")}
+<p class="note">すべて投稿総数が分母です。受付は地図の差分取得でも報告を受け取れます。受領証は指定した受付が本送信を受け、署名して送信元へ返した場合だけ成立します。</p>
+<div class="subtle">${kv([["到達の中央値 / 95パーセンタイル",fmt(r.arrival_p50,"秒")+" / "+fmt(r.arrival_p95,"秒")],["未確認",n(N-r.ack180)+" 件"]])}<p class="note">時間の集計には180秒以内に届いた分だけを含みます。</p></div></article>
+<article>${title("住民側への広がり","受付以外も含む全局")}
+${bar("1件以上受信した局",r.receivers180,r.stations,"blue")}
+${bar("全投稿と受信局の組",r.pairs180,r.opportunities,"blue")}
+<p class="note">他局の投稿を1件でも受け取った局と、他局の各投稿が実際に届いた割合を区別します。自分の投稿は受信に数えません。複数試行は延べ数で、スマホの閲覧人数は測定していません。</p>
+<div class="subtle">${kv([["観測終了までに1件以上",count(r.receivers,r.stations)+" 局"],["観測終了までに全件",count(r.all_pairs,r.stations)+" 局"]])}<p class="note">最終投稿から${s.c==="one1000"?899:180}秒後に終了。早い投稿には長い観測時間があります。</p></div></article></div>
+<article class="row">${title("同じ条件の比較","方式名で切り替え")}
+${table(["方式","宛先変更","到達","確認","1件以上受信","送信数","送信量の合計"],rows.map(g=>[`<button data-mode="${g.mode}">${mode[g.mode]}</button>`,n(g.switched),ratio(g.desk180,N),ratio(g.ack180,N),ratio(g.receivers180,g.stations),n(g.tx),n(g.wire_bytes)+" B"]),rows.indexOf(r))}
+<p class="note">宛先変更を含む行は、異なる受付を選んだ結果です。表は横にスクロールできます。総送信数には探索と応答を含みます。</p></article>
+<article class="row">${title("投稿ごとの通信記録","試行と送信局を選択")}
+<div id="inspection" class="controls"></div>
+<div class="timeline"><button id="prevPost">前の投稿</button><button id="nextPost">次の投稿</button></div>
+<div id="facts" aria-live="polite"></div>
+<p class="note">仮の局番号で示しています。経路が表示されるのは、180秒以内に受付まで届いた本送信の最初の1本です。早く届いた差分と本送信が別の経路を通ることがあります。番号は posts.csv の mid と対応します。</p></article>
+${copies.length?`<article class="row">${title("宛先を変えず、別の受付で情報を受け取れたか","追加の観測　180秒以内")}
+${table(["方式","投稿","元の受付","うち確認あり","別の受付だけ","どの受付にも未達"],copies.map(x=>[mode[x.mode],n(x.posts),n(x.original),n(x.ack),n(x.other_only),n(x.nowhere)]))}
+<p class="note">指定を変えない試験の内訳です。元の受付にも届いた件は「元の受付」にのみ計上します。別の登録受付のメモリに入ったことは、元の受付への配送や人の対応開始を意味しません。</p></article>`:""}
+${district?`<article class="row" id="districtCoverage">${title("届かなかった受付と投稿","1万局・3試行・180秒以内")}
+<div class="half"><div>${bar("1件も届かなかった受付",district.desk180_none,district.targeted,"orange")}${bar("1件も受領確認が戻らなかった受付",district.ack180_none,district.targeted,"orange")}
+<p class="note">合計${n(district.possible)}受付のうち、各試行で1件以上の送信先になった受付を分母にしています。同じ受付は試行ごとに数えます。1受付あたり最大${district.max_for_one}件の投稿が向けられました。</p></div>
+<div>${kv([["新たに到達",n(district.desk180_gain)+" 件"],["逆に未達",n(district.desk180_loss)+" 件"],["両方で未達",n(district.desk180_neither)+" 件"]])}
+<p class="note">宛先固定の受付優先との投稿ごとの比較です。変更を承認する条件では、到達した受付が異なることがあります。<a href="district_summary.csv">内訳を開く</a></p></div></div></article>`:""}
+<div class="row half"><article>${title("移動範囲ごとの到達","送信者の内訳")}
+${kv([["投稿時に経路を知っていた件数",count(r.known,N)]])}
+<p class="note">送信時に選んだ受付までの経路表を確認。距離表だけで次の1局を選べる場合は含めません。</p>
+${r.local_posts?bar("担当地区内を移動",r.local_arrived,r.local_posts):""}
+${r.city_posts?bar("市域全体を移動",r.city_arrived,r.city_posts,"blue"):""}
+${sw?bar("宛先を変更した投稿",r.alternate_arrived,r.alternate_posts,"orange"):""}
+${opp.length?`<div class="subtle"><h3>元の担当への経路の有無</h3>${opp.map(x=>`<p><strong>${x.walkers==="city"?"全域":"地区内"}</strong>　投稿時 ${count(x.initial,x.posts)}、4回の観測のいずれか ${count(x.any_probe,x.posts)}。</p>`).join("")}<p class="note">平均受信強度でつながる8区間以内の経路を、投稿時と60・120・180秒後に事後計算。移動、衝突、受信変動、実際の学習時刻を再現した到達上限ではありません。</p></div>`:""}
+</article><article>${title("実際に通った経路","最短経路の事後照合")}
+${kv([["本送信が受付に到達",n(r.directed180)+" 件"],["平均受信強度で比較可能",n(r.auditable)+" 件"],["区間数が最少",count(r.shortest_links,r.auditable)],["直線距離の合計が最短",count(r.shortest_m,r.auditable)],["余分な距離の上位5%境界",fmt(r.p95_excess_m," m")]])}
+<div class="subtle note">本送信に成功した経路を、最初の区間を送信した時刻の配置で固定し、全区間が閾値以上の場合に比較。距離は1 mm単位に丸めた仮想距離です。道路や避難経路の長さは含みません。</div></article></div>
+
+<div class="row half"><article>${title("1局の上限と負荷","最も負荷の高い局の値")}
+${kv([["送信枠の計上 / 60秒",n(r.peak_bytes60)+" / "+n(r.budget60)+" B"],["実際の送信開始分 / 60秒",n(r.started_bytes60)+" B"],["受信モニターの推定 / 60秒",n(r.monitor_rx60)+" B"],["送信時間 / 60秒",fmt(r.peak60_s," 秒")],["最大フレーム",n(r.max_raw+10)+" B"],["バイト枠で抑制した回数（全局）",n(r.blocked)]])}
+<p class="subtle note">送信枠は局が送信を受け付けた時点で計上。送信待ちのため無線上の開始時刻とはずれる場合があります。受信側の値は他局宛ての分も含む推定です。</p></article>
+<article>${title("通信網全体の負荷","全局・全試行の合計")}
+${kv([["全フレーム",n(r.tx)],["制御と差分交換",n(r.control)],["本送信とその中継",n(r.legs)],["送信量",n(r.wire_bytes)+" B"],["推定送信時間の合計",n(r.air_s)+" 秒"],["モニター受信中、別宛先の非公開分",ratio(r.other_private_bytes,r.monitor_bytes)]])}
+<p class="subtle note">同じ時間に離れた局が送信することもあります。全局の合計時間は、単一のチャネル占有率には換算できません。</p></article></div>
+<article class="row"><details><summary>試行ごとの値と再現条件</summary>
+${table(["乱数","投稿","到達","確認","宛先変更","1件以上受信","送信数","1局の最大B/分"],match.map(x=>[x.seed,x.posts,x.desk180,x.ack180,x.switched,n(x.receivers180),n(x.tx),n(x.peak_bytes60)]))}
+<p class="note">実験名 ${r.case} / ${r.mode}　${descr(r)}　交換間隔の設定 240秒。詳しい定義は試験条件を参照してください。</p></details></article>`;
+bind("case","c");bind("profile","p");bind("mode","m");
+inspectPosts(match,rows);
+document.querySelectorAll("[data-mode]").forEach(button=>button.onclick=()=>{state.m=button.dataset.mode;render();document.querySelector("[data-mode='"+state.m+"']").focus({preventScroll:true})});
+$("ann").textContent=cases[s.c]+" "+mode[r.mode]+" 到達"+count(r.desk180,N)+" 確認"+count(r.ack180,N);
+}
+function fixedPanel(){
+ const options=[["dispatch","通常の経路情報"],["dispatch_distances","距離表・最大9受付"],["dispatch_compact","圧縮した距離表・最大20受付"]];
+ $("main").innerHTML=`<article>${title("最初の担当に届ける","1,000局・16受付・同じ宛先へ各300件")}
+ <p>広域を歩く場合も、最初の担当受付を変えずに中継します。送信者と投稿時刻、受付局の番号をそろえ、移動範囲を変えた2通りの網で比較します。</p>
+ <div class="controls">${select("fixedMode","伝える経路情報",options,"dispatch")}${select("fixedInterval","定期交換の設定",[[240,"240 秒"],[120,"120 秒"],[60,"60 秒"]],240)}</div>
+ <p class="note">経路の距離は無線の区間数です。受付局の交換間隔は別に調整され、個別の返信や再送もあります。初期設定の比較は「通常の経路情報・240秒」です。</p></article>
+ <section class="row half" id="targetCards" aria-live="polite"></section>
+ <article class="row">${title("更新の頻度と通信量","各組み合わせの全送信を比較")}
+ ${select("fixedCase","比較する移動範囲",[["roam1000","全局が全域を移動"],["city1000","担当地区の中を中心に移動"]],"roam1000")}
+ <div id="targetAll"></div>
+ <p class="note">到達・受領は投稿後180秒以内。制御の送信も全送信に含みます。「増」と「減」は、同じ移動条件の基準に対して新しく届いた件と、逆に届かなくなった件です。送信数に加え、占有時間も比べてください。</p></article>
+ <article class="row">${title("選択した方式のばらつき","1試行あたり100件")}
+ <div id="targetTrials"></div>
+ <p class="note">各試行で6秒おきに100件。SF9、基準距離200 mの仮定です。3組の乱数の結果からは、現場での成功率や方式の優劣は決められません。<a href="fixed_summary.csv">方式別の集計</a>　<a href="fixed_runs.csv">試行別</a>　<a href="fixed_posts.csv">投稿別</a></p></article>
+ <article class="row">${title("経路が不明なときに1局へ預ける実験","選択中の移動範囲・距離表9受付・240秒のみ")}
+ <p>2回目の送信時に経路がなければ、最近聞こえた登録局を1台だけ選びます。宛先と送信上限は変えません。</p>
+ <div id="searchComparison"></div>
+ <p class="note">増減の基準は、同じ距離表で預けない場合です。期限切れはすべての中継保留を含みます。個々の預け入れの効果とは限りません。シミュレーション専用です。<a href="search_summary.csv">集計</a>　<a href="search_runs.csv">試行別</a>　<a href="search_posts.csv">投稿別</a>　<a href="search_flags.csv">預け入れ</a></p></article>`;
+ function choose(){
+  const service=$("fixedMode").value, gap=Number($("fixedInterval").value), group=$("fixedCase").value;
+  const match=r=>r.mode===service && r.interval===gap;
+  const results=D.fixed_summary.filter(match).sort((a,b)=>a.case.localeCompare(b.case));
+  $("targetCards").innerHTML=results.map(r=>`<article>${title(r.case==="roam1000"?"全局が全域を移動":"地区内を中心に移動",r.case==="roam1000"?"全送信者と受付が全域を歩行":"送信者の8割と受付は地区内を歩行")}
+     ${bar("指定先に到達",r.desk180,r.posts)}${bar("署名付きの受領確認",r.ack180,r.posts,"blue")}
+     <div class="subtle">${kv([["120秒以内に到達",n(r.desk120)+" 件"],["中継経由の本送信",n(r.multi)+" 件"],["最も長い到達経路",r.max_links?n(r.max_links)+" 区間":"―"],["受領未確認",n(r.posts-r.ack180)+" 件"],["全送信",n(r.tx)+" 回"]])}</div></article>`).join("");
+  const all=D.fixed_summary.filter(r=>r.case===group).sort((a,b)=>(options.findIndex(o=>o[0]===a.mode)-options.findIndex(o=>o[0]===b.mode))||b.interval-a.interval);
+  $("targetAll").innerHTML=table(["経路情報","秒","到達","受領","増","減","全送信","占有の合計 秒","1局/分 最大 B"],all.map(r=>[
+    {dispatch:"通常",dispatch_distances:"距離表",dispatch_compact:"圧縮"}[r.mode],r.interval,r.desk180,r.ack180,r.desk180_gain,r.desk180_loss,n(r.tx),n(Math.round(r.air_s)),n(r.peak_bytes60)]),all.findIndex(match));
+  const sample=D.fixed_runs.filter(r=>match(r)&&r.case===group).sort((a,b)=>a.seed-b.seed);
+  $("targetTrials").innerHTML=table(["乱数","到達","本送信","受領","再送","全送信","占有の合計 秒"],sample.map(r=>[r.seed,r.desk180,r.directed180,r.ack180,r.retry,n(r.tx),n(r.air_s)]));
+  const test=D.search_summary.filter(r=>r.case===group);
+  $("searchComparison").innerHTML=table(["預ける","実行","到達","受領","増","減","中継","期限切れ","全送信"],test.map(r=>[r.mode==="search"?"あり":"なし",r.handoffs,r.desk180,r.ack180,r.desk180_gain,r.desk180_loss,r.relays,r.expired,n(r.tx)]));
+ }
+ for(const key of ["fixedCase","fixedMode","fixedInterval"])$(key).onchange=choose;
+ choose();
+}
+
+function noticePanel(){
+ const choices=["quiet","community","notice","reach","sustain"];
+ const modes=choices.map(k=>[k,mode[k]]);
+ $("main").innerHTML=`<article class="row">${title("1件の災害情報がどこまで広がるか","1,000局・SF9・新しい乱数で各5試行")}
+ <p>移動する1,000局のうち1局だけが報告します。送信者を除く999局が取得できるか、情報が失効する直前まで追いました。各局が識別子を手掛かりに、不足分を個別に要求します。</p>
+ <div class="controls">${select("noticeRadius","想定する基準距離",[[100,"100 m"],[200,"200 m"],[400,"400 m"]],200)}
+ ${select("noticeMode","取得方式",modes,"notice")}</div>
+ <div id="noticeDesc" class="subtle"></div>
+ <div id="noticeBars" style="margin:18px 0"></div>
+ <p class="note">発信者以外の延べ4,995局が分母です。受信した局数はシミュレーターでの事後集計です。発信者の画面で全員の受信を把握する機能はありません。</p>
+ </article><article class="row">${title("普及と送信負荷","同じ5組で比較")}
+ <div id="noticeAll"></div>
+ <p class="note">全送信数は、投稿前からの経路交換、周囲への情報案内、個別の取得要求、返信、中継などを含みます。基準距離を広げると、送信が競合する範囲も変わります。全員が受信とは、1試行内で999局すべてに同じ1件が届いた場合です。</p></article>
+ <article class="row">${title("試行ごとの違い","表示は最初の取得まで")}
+ <div id="noticeTrials"></div>
+ <p class="note">時間は秒数を切り上げ、届かない場合は「―」としました。受領証は登録された受付からの返信です。全員の受信確認とは異なります。<a href="holdout.csv">試行別の結果</a>　<a href="holdout_summary.csv">条件別の集計</a></p></article>`;
+ function choose(){
+   const radius=Number($("noticeRadius").value),m=$("noticeMode").value;
+   const rows=D.holdout_summary.filter(r=>r.radius===radius), r=rows.find(a=>a.mode===m);
+   const outcomes=D.holdout.filter(a=>a.radius===radius&&a.mode===m);
+   $("noticeDesc").textContent=note[m];
+   $("noticeBars").innerHTML=[[60,"1分後"],[180,"3分後"],[300,"5分後"],[600,"10分後"],[899,"14分59秒後"]]
+    .map(([t,k])=>bar(k,r["n"+t],r.listeners)).join("");
+   $("noticeAll").innerHTML=table(["方式","3分以内","14分59秒以内","1試行の範囲","全員が受信","全送信数","1局の最大 B/分"],
+    rows.map(a=>[mode[a.mode],ratio(a.n180,a.listeners),ratio(a.n899,a.listeners),
+      n(a.min899)+"～"+n(a.max899)+"局",count(a.all999,5),n(a.tx),n(a.peak_bytes60)]),rows.indexOf(r));
+   $("noticeTrials").innerHTML=table(["乱数","3分で取得","最終取得","半数に到達","9割に到達","全員に到達","受付が取得（3分）","受領証（3分）"],
+    outcomes.map(a=>[a.seed,n(a.n180),n(a.n899),fmt(a.t50_s,"秒"),fmt(a.t90_s,"秒"),fmt(a.t100_s,"秒"),a.desk180?"有":"無",a.ack180?"有":"無"]));
+   $("ann").textContent=mode[m]+" 14分59秒までに取得 "+count(r.n899,r.listeners)+"局";
+ }
+ $("noticeMode").onchange=choose;$("noticeRadius").onchange=choose;choose();
+}
+function faultPanel(){
+const s=state, rows=D.disruption.filter(x=>x.interval===s.int&&x.scenario===s.event);
+const d=rows.find(x=>x.mode==="dispatch"), c=rows.find(x=>x.mode==="contact");
+const lead={stable:"1 → 2 → 3 の経路を維持します。",change:"投稿時に中継を局2から局4に切り替えます。",isolated:"投稿時から観測終了まで全リンクを切ります。",sender_restart:"85秒間の分断中、投稿から3秒後に送信局を停止し、5秒後に新しいルーターで再開します。",desk_restart:"安定経路で送信。181秒後に受付を隔離して停止し、5秒後に再起動します。受付は他局から再取得できません。",desk_slow10:"局3の時計を10秒遅らせます。",desk_fast10:"局3の時計を10秒進めます。",desk_fast5:"局3の時計を5秒進めます。"};
+$("main").innerHTML=`<section class="row panel"><div class="controls">
+${select("event","障害の種類",Object.entries(faults),s.event)}
+${select("int","通常の情報交換の設定",[[240,"240秒"],[60,"60秒"]],s.int)}</div><p>${lead[s.event]||"投稿時にすべてのリンクを切り、"+s.event.slice(6)+"秒後に局4を経由する経路へ復帰します。"}</p></section>
+<article class="row">${title("分断と復帰の結果","4局・各方式50試行・各1件")}
+${table(["方式","受付に到達","受領確認","210秒時に残存","送信フレーム"],rows.map(r=>[mode[r.mode],count(r.desk180,r.seeds),count(r.ack180,r.seeds),count(r.retained210,r.seeds),n(r.tx)]))}
+<p class="note">到達と確認は投稿から180秒以内。残存は210秒時点で受付のメモリに地図情報がある件数。送信は投稿から210秒までの全試行の合計。</p></article>
+<div class="row half"><article>${title("180秒以内の到達率","同じ配置と乱数の比較")}
+${rows.map(x=>bar(mode[x.mode],x.desk180,x.seeds,x.mode==="contact"?"blue":"teal")).join("")}</article>
+<article>${title("追加照会の効果と負荷","受付優先を基準に比較")}
+${kv([["到達の差",n(c.desk180-d.desk180)+" 件"],["確認の差",n(c.ack180-d.ack180)+" 件"],["送信の差",n(c.tx-d.tx)+" フレーム"]])}
+<p class="subtle note">追加照会は経路不明の送信元だけが行います。1回に1局、1件当たり最大4回。未確認の投稿が複数あっても同じ間隔制限を使います。基本の報告送信は最大3回です。</p></article></div>
+<div class="row call">電源断で地図情報は失われます。署名付きの受領確認が返っても、その後の記録保持や人による対応を保証しません。時計がずれると正規の報告や受領証でも期限の検査を通らない場合があります。</div>
+<article class="row">${title("試験の読み方","小規模な切り分け")}
+<p>4局が同じ速さで移動し、1 → 2 → 3 と 1 → 4 → 3 だけを指定時刻に許可します。事前に240秒運転し、SF9、仮の距離200 m、損失あり。各条件は共通の乱数1〜50。時計の差は受付だけに加えます。</p>
+<p class="note">再起動はメモリを捨ててルーターを作り直す仮想試験です。SDへの書き込み、起動時間、GNSS同期、復旧後のスマホ再接続を含みません。</p></article>
+<article class="row">${title("再起動後も送信量を守れるか","8局・仮想24時間・各方式3試行")}
+<p>5局が順番に1つの受付へ報告しました。6時間ごとにリンクを切り替え、最後の6時間は投稿を2倍に増やしています。受付は6時間おきに12秒間停止して再起動します。連続運転では停止させません。</p>
+<div class="controls">
+${select("daySeed","グラフの乱数",[[17,"17"],[23,"23"],[41,"41"]],17)}
+${select("dayStamp","測る時点",[["admit","無線に渡す時点"],["start","仮想送信開始"]],"admit")}
+</div>
+<figure style="max-width:760px;margin:0 auto;width:100%">
+<div id="dayChart"></div>
+<figcaption>各時間帯で、受付局がその直近1時間に使った推定送信時間の最大値です。<b style="color:var(--rust)">破線はメモリのみ</b>、<b style="color:var(--teal)">実線は送信台帳あり</b>。どちらも受付優先方式で、色帯は再起動のある時間帯です。</figcaption>
+</figure>
+<div class="controls">${select("dayPhase","比較する時間帯",[["day","全24時間"],["direct","最初の6時間・直達"],["first","7〜12時間目・中継6"],["second","13〜18時間目・中継7"],["rush","19〜24時間目・直達、投稿2倍"]],"day")}</div>
+<div id="dayOut"></div>
+<p class="note">表は3試行の合計と全局の最大値です。超過数は1局の直近1時間180秒・60秒6秒・60秒4,096 Bのいずれかを超える時点で計上された送信回数です。24時間全体は予熱と終了後の観測も含みます。電波の実測、法令適合性、電池寿命の試験は含みません。<a href="daily.csv">1時間ごとの数表</a></p></article>
+<article class="row">${title("局ごとに別のプロセスで確認","独立した起動・送信台帳・仮想無線")}
+<p>4局ずつ試し、さらに5地区・20局を同時に起動しました。受信処理に重複を ${n(D.tests.process_replays)} 回入れました。すべて局内で除外したことを照合済みです。</p>
+<div class="controls">${select("processCount","同時に動かした局数",[[4,"4局ずつ"],[20,"20局同時"]],20)}</div>
+<div id="processOut"></div>
+<p class="note">送信を依頼してからの秒数です。再起動時の到着と受領は再起動前の値です。末列だけは局を再起動してから地図を取り直すまでの秒数です。区間ごとに1秒とし、衝突や電波の強さの変動は模擬していません。<a href="process_runs.csv">試行の内訳</a></p></article>
+<article class="row">${title("再起動後に報告を取り直せるか","独立した追加試験　間隔240秒・"+n(D.tests.reboot_trials)+"試行")}
+<p>投稿181秒後に受付を5秒停止。通常の差分交換に対して、最大4回、名簿からも相手を探す初期案と、未取得の報告を示す署名付き通知を聞いたときだけ要求する方式を比べます。地図は空から始まり、再取得で受領証を再発行しません。</p>
+${table(["再起動後の条件","方式","30秒で表示","180秒で表示","以前に到達した分の復元","確認済みの分の復元","追加要求","全局送信数"],D.reboot.map(r=>[
+  ({same:"同じ経路",gap85:"さらに85秒断",changed:"中継を変更",isolated:"受付が孤立",all_reboot:"全局再起動"})[r.scenario],
+  ({dispatch:"受付優先",roster:"名簿も使う初期案",recall:"通知後だけ要求"})[r.mode],count(r.within30,r.seeds),count(r.visible,r.seeds),count(r.regained,r.before),
+  count(r.regained_confirmed,r.confirmed),n(r.sent),n(r.tx_after)]))}
+<p class="note">表示は受付局のメモリに報告がある状態です。180秒の分母は全試行で、復元の分母は再起動前の到達または受領確認に限ります。通信量は再起動後の180秒間。送信枠だけをPCの一時データベースに記録し、報告は保存しません。<a href="reboot.csv">復元結果</a>　<a href="recall.csv">試行別の記録</a></p></article>`;
+bind("int","int",Number);bind("event","event");
+function dayPanel(){
+ const seed=Number($("daySeed").value), k=$("dayStamp").value, phase=$("dayPhase").value;
+ const peak=k+"3600_s", loss=k+"_over";
+ const names={continuous:"受付優先・連続運転",quiet:"従来・メモリのみ",dispatch:"受付優先・メモリのみ",durable:"受付優先・台帳あり"};
+ const rows=D.daily_summary.filter(r=>r.phase===phase);
+ $("dayOut").innerHTML=table(["8局の条件","受付到達 / 投稿","受領証が戻る","1時間最大","超過数","全局の送信数"],
+ rows.map(r=>[names[r.mode],count(r.desk180,r.posts),count(r.ack180,r.posts),fmt(r[peak],"秒"),n(r[loss]),n(r[k+"_tx"])]));
+ const data=mode=>D.day.filter(r=>r.mode===mode && r.seed===seed && r.hour>=1 && r.hour<=24);
+ const x=t=>37+(t-.5)*13.5,y=s=>145-s*.45;
+ let chart='<svg role="img" viewBox="0 0 364 176" style="display:block;width:100%" aria-label="24時間の推定送信時間の比較。数値は下の表とCSVで確認できます。">';
+ for(const r of data("dispatch"))if(r.restarts)chart+='<rect x="'+(x(r.hour)-6)+'" y="11" width="12" height="134" fill="#ffe9ca"/>';
+ for(const a of [0,60,120,180,240,300]){
+   chart+='<line x1="37" x2="360" y1="'+y(a)+'" y2="'+y(a)+'" stroke="'+(a===180?"#af3d28":"#d8e2e0")+'"/>';
+   chart+='<text x="32" y="'+(y(a)+3)+'" font-size="10" text-anchor="end" fill="#4c656c">'+a+(a===300?"秒":"")+'</text>';
+ }
+ for(const h of [1,4,7,10,13,16,19,22,24])chart+='<text x="'+x(h)+'" y="161" font-size="10" text-anchor="middle" fill="#4c656c">'+h+'</text>';
+ for(const m of ["dispatch","durable"]){
+  const color=m==="dispatch"?"#88400a":"#006962", dash=m==="dispatch"?' stroke-dasharray="4 3"':"";
+  const points=data(m).map(r=>x(r.hour)+","+y(r["desk_"+peak])).join(" ");
+  chart+='<polyline points="'+points+'" stroke="'+color+'" stroke-width="2.2" fill="none"'+dash+'/>';
+ }
+ $("dayChart").innerHTML=chart+'</svg>';
+}
+for(const id of ["daySeed","dayStamp","dayPhase"])$(id).onchange=dayPanel;
+dayPanel();
+function processes(){
+ const codes={steady:"経路維持",change:"中継を変更",cut:"受付を隔離",rejoin:"85秒断",restart:"受付の再起動"};
+ const rows=D.process_summary.filter(r=>r.processes===Number($("processCount").value));
+ $("processOut").innerHTML=table(["条件","乱数","本送信試行","地図表示","本送信の到着","受領証が戻る","受領待ち終了","取り直し"],
+ rows.map(r=>[codes[r.scenario],r.seed,r.attempts,...[r.display_s,r.directed_s,r.receipt_s,r.expired_s,r.regained_s].map(t=>fmt(t,"秒"))]));
+}
+$("processCount").onchange=processes;
+processes();
+$("ann").textContent=faults[s.event]+" 追加照会の到達 "+c.desk180+"件";
+}
+mode.notice="個別案内";
+mode.sustain="継続して個別に案内";
+note.sustain="比較用の仮説です。保有が1件の局は15分に1系列、最大4回だけ1局ずつ取得を案内します。近くに同じ案内が十分にあるときは控え、混雑時には受信側が要求を遅らせます。";
+mode.spread="混雑を考慮した案内";
+mode.reach="遅れて届いた地点も案内";
+note.reach="比較用の仮説です。1局につき最大3回、1局ずつ取得を案内し、投稿後780秒まで遅れて取得した局にも機会を与えます。本送信の受領待ちは180秒のままです。";
+note.spread="比較用の仮説です。最初の1件について、1局ずつ最大3回まで取得を案内します。近隣局が多いときは、ほかの局宛ての案内を聞いて追加の要求を送る確率を下げます。";
+mode.invited="前回の案内方式";
+note.invited="前回の地図方式で取得案内を有効にします。案内先が先に取得し、同じ経路情報を聞いた局は間隔を空けて要求できます。";
+mode.carry="近隣受付で一時保管";
+note.carry="経路不明時の送信機会のうち最大1回、登録された別の受付を中継にします。元の宛先以外からの受領確認は認めません。";
+note.notice="最初の1件を持つ局が、近隣に1局ずつ、最大2回の取得案内を送ります。報告は暗号化された個別の要求に応じて渡します。";
+const scenarioLabels={direct:"直接届く配置",relay:"1局を中継",change:"中継局が変わる",offline:"完全分断",return:"85秒後に復帰"};
+const eventLabels={map_delta:"地図の差分を送信",map_failed:"期限までに未確認",map_delivered:"署名付き受領証を確認",restore:"局4経由の接続が復帰",map_forward:"報告を中継",map_probe:"経路を個別照会",map_ack_return:"受領証を中継",map_sent:"送信処理を開始",point:"地図に記録",map_send:"報告を送信",map_ack:"受付が受領証を送信",map_fetch:"地図の1件を要求",map_retry:"報告を再送",map_desk:"本送信が受付に到着",map_vector:"経路情報を送信",map_reply:"照会への返答"};
+let timer=null;
+function trace(){
+const s=state;
+$("main").innerHTML=`<section class="row panel"><div class="controls">
+${select("scene","経路の状態",Object.entries(scenarioLabels),s.scene)}
+${select("srv","配信の方式",Object.keys(D.traces).map(k=>[k,mode[k]]),s.srv)}</div>
+<p class="minor">仮想の送信局1から受付3へ、1件を送ります。図は位置関係を簡略化したものです。局を結ぶ線はこの時刻に許可したリンクです。</p></section>
+<div class="row split"><article>${title("4局の経路を再生","仮想時刻　0〜180秒")}
+<svg id="diagram" viewBox="0 0 440 272" role="img" aria-label="左の送信局1から右の受付3へ、中継局2または4を通る経路"></svg>
+<div class="timeline"><span class="time" id="clock"></span><button id="prev">前の動き</button><button id="play">再生</button><button id="next">次の動き</button></div>
+<input aria-label="投稿からの秒数" id="scrub" type="range" min="0" max="180" step="0.001">
+<p class="note">丸の色はその局が地図情報を受信したことを示します。破線の矢印は直近1.5秒の送信で、受信成功を示すものではありません。</p></article>
+<article>${title("この時刻の状況","送信と受信を区別")}<div id="tracekv"></div>
+<div class="timeline"><button id="viewAll">制御通信も表示</button><button id="last">最後まで進む</button></div>
+<ol id="events" class="log" aria-label="新しいイベントが上"></ol></article></div>
+<article class="row"><h3>この再生で分かること</h3><p>受付に地図のコピーが届くことと、送信元に確認が返ることには時間差があります。明示的な本送信を受け取らない限り、受付は受領証を送りません。</p>
+<p class="note">この再生は大規模試験と別に記録した4局の例です。SF9、交換間隔12秒、起動後90秒で投稿。ランダムな伝搬損失はなし。衝突と送受信の競合は有効。再生速度は約5倍です。</p></article>`;
+for(const id of ["scene","srv"])$(id).onchange=e=>{s[id]=e.target.value;s.t=0;render(id)};
+$("scrub").oninput=e=>{stop();s.t=+e.target.value;draw()};
+$("prev").onclick=()=>skip(-1);$("next").onclick=()=>skip(1);$("last").onclick=()=>{stop();s.t=180;draw()};
+$("viewAll").onclick=()=>{s.all=!s.all;draw()};
+$("play").onclick=()=>{if(timer){stop();return}if(s.t>=180)s.t=0;
+$("play").textContent="一時停止";timer=setInterval(()=>{s.t=Math.min(180,Math.round((s.t+.5)*1000)/1000);draw();if(s.t>=180)stop()},100)};
+draw()
+}
+function stop(){clearInterval(timer);timer=null;if($("play"))$("play").textContent=state.t>=180?"最初から":"再生"}
+function timeline(){return D.traces[state.srv][state.scene].filter(e=>state.all||!["map_vector","map_sent","map_reply"].includes(e.event))}
+function skip(direction){stop();const times=uniq([0,...timeline().map(e=>e.t).filter(t=>t<=180),180]);
+state.t=direction>0?(times.find(t=>t>state.t)??180):(times.reverse().find(t=>t<state.t)??0);draw()}
+function draw(){
+const s=state, all=D.traces[s.srv][s.scene].filter(e=>e.t<=s.t), arrived=all.filter(e=>e.event==="point"&&e.addr===3)[0],
+  receipt=all.find(e=>e.event==="map_delivered"), desk=all.find(e=>e.event==="map_desk");
+$("clock").textContent=s.t.toFixed(1)+" 秒"; $("scrub").value=s.t;
+$("prev").disabled=s.t<=0;$("next").disabled=s.t>=180;$("viewAll").textContent=s.all?"制御通信を省略":"制御通信も表示";
+if(!timer)$("play").textContent=s.t>=180?"最初から":"再生";
+const item=e=>e?"+"+n(e.t)+" 秒":s.t>=180?"期限内に記録なし":"まだ記録なし";
+$("tracekv").innerHTML=kv([["受付に地図情報",item(arrived)],["本送信が受付に到達",item(desk)],["送信局で確認",item(receipt)],["送信済みフレーム",n(all.filter(e=>e.size).length)]]);
+const log=timeline().filter(e=>e.t<=s.t).reverse();
+$("events").innerHTML=log.map(e=>`<li><time>+${e.t.toFixed(2)}s</time><span>${e.addr?"局"+e.addr+(e.dest?" → "+e.dest:"")+"　":""}${eventLabels[e.event]||e.event}${e.event==="point"&&e.via==null?"（差分）":""}${e.size?"　"+e.size+" B":""}</span></li>`).join("")||"<li>投稿を受け付けました</li>";
+const pos={1:[57,128],2:[220,46],3:[383,128],4:[220,210]}, names={1:"送信局",2:"中継候補",3:"受付",4:"中継候補"};
+let links=[[1,2],[2,3]];
+if(s.scene==="direct")links.push([1,3]);
+if(s.scene==="change"||s.scene==="return"&&s.t>=85)links=[[1,4],[4,3]];
+if(s.scene==="offline"||s.scene==="return"&&s.t<85)links=[];
+const line=(a,b,tx)=>{const [x,y]=pos[a],[u,v]=pos[b],l=Math.hypot(u-x,v-y),dx=(u-x)/l*26,dy=(v-y)/l*26;
+return `<line x1="${x+dx}" y1="${y+dy}" x2="${u-dx}" y2="${v-dy}" stroke="${tx?"#ad5810":"#89b6b3"}" stroke-width="${tx?3:4}" ${tx?'stroke-dasharray="7 5" marker-end="url(#arrow)"':""}/>`};
+let fig='<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#ad5810"/></marker></defs>';
+for (const [a,b] of links)fig+=line(a,b,false);
+for(const e of log.slice().reverse())if(e.dest&&s.t-e.t<=1.5)fig+=line(e.addr,e.dest,true);
+for(const a of [1,2,3,4]){
+ const [x,y]=pos[a],active=a===1||all.some(e=>e.event==="point"&&e.addr===a);
+ fig+=`<g transform="translate(${x} ${y})" text-anchor="middle"><circle r="24" fill="${active?"#006962":"#fff"}" stroke="#006962" stroke-width="2"/><text y="7" fill="${active?"#fff":"#17474e"}" font-size="21" font-weight="700">${a}</text><text y="46" fill="#17474e" font-size="15">${names[a]}</text></g>`
+}
+$("diagram").innerHTML=fig;
+}
+
+function baseline(){
+const a=D.deadlines;
+$("main").innerHTML=`<article class="row">${title("通常版の既存試験","E1〜E3、E3capのM3")}
+<p>送信局1から受付4へ、中継局2・3を通る2経路。SF7、各条件50試行。局間の地図専用モードとは別の試験です。</p>
+<div class="subtle">${kv([["公開版との共通試行が一致",n(D.tests.comparisons)+" 組"],["既存定義での試行数",n(D.tests.objective_trials+D.tests.cap_trials+D.tests.extra_matrix_trials)+" 回"],["間隔制御を無効にした再検査",n(D.tests.zero_spacing)+" 組"]])}</div>
+<p class="note">一致は出力した共通の集計項目についての確認です。公開版で収集しない受信箱の重複指標は除きます。同じ条件を別の試行として合算しません。</p></article>
+<article class="row">${title("配備と障害を切り替える","全102条件・各50試行")}
+<div class="controls">
+${select("topology","局の配置",[["T1","T1　3局・直線"],["T2","T2　4局・ダイヤ形"],["T3","T3　6局・はしご形"],["T4","T4　20局・ランダム"]],"T4")}
+<div id="testsel"></div>
+</div>
+<div id="matrixOut"></div>
+<p class="note">T4 は全体宛ての投稿を含めた既存の負荷です。到達の分母は個別宛てのみ。全送信数は全体宛て・制御・再送も含みます。試行ごとの率の平均と、件数を合算した率には差があります。</p>
+<p class="note">M1 は指定局だけが中継、M1+ は予備あり、M2 は全局が中継候補、M3 は経路選択と確認あり、M4 はM3に送信元での蓄積を追加。<a href="matrix_summary.csv">全条件の数表</a></p></article>
+<div class="row"><h2>4局ダイヤ形を詳しく見る</h2></div>
+<article class="row">${title("中継局2が止まった後の到達","E1　停止後に投稿した分だけ")}
+${a.filter(r=>r.condition.endsWith("-stop")).map(r=>bar(r.condition.split("-")[2],r.delivered_after,r.after_start)).join("")}
+<p class="note">M1 は局2のみを中継に使い、M1+ は予備局を追加。M2 は全局が中継候補、M3 は経路制御と受領確認を使います。</p></article>
+<article class="row">${title("分断後に届いた時刻","E2　送信箱なし M3 と送信箱あり M4")}
+${table(["分断と方式","投稿","120秒以内","180秒以内","1時間以内","終了まで","送信数"],a.filter(r=>r.condition.startsWith("E2")).map(r=>[n(+r.condition.slice(7,11))+"秒　"+r.condition.slice(-2),n(r.posts),n(r.within120),n(r.within180),n(r.within3600),n(r.delivered),n(r.all_tx)]))}
+<p class="note">期限は最初に送信を依頼した時刻から測定。計画上の暫定目標は急ぎの連絡が120秒以内に95%、通常の連絡が1時間以内に95%。終了までに届いても、この目標を達成したとは限りません。</p></article>
+<article class="row">${title("投稿間隔を短くした場合","E3　送信元1局")}
+${table(["間隔と方式","投稿","120秒以内","観測中の到達","送信数","最大送信時間/時"],a.filter(r=>r.condition.startsWith("E3")).map(r=>[n(+r.condition.slice(7,9))+"秒　"+r.condition.slice(-2),n(r.posts),ratio(r.within120,r.posts),ratio(r.delivered,r.posts),n(r.all_tx),n(r.highest_hour)+"秒"]))}
+<p class="note">E3は計画書と実行ファイルで中継集合が異なり、実行ファイルのM1を採用しました。未達のまま期限前に試験が終わった数も CSV に残しています。</p></article>
+<article class="row">${title("局ごとの送信時間に上限を設けると","E3cap　M3・追加"+n(D.tests.cap_trials)+"試行")}
+${table(["平均投稿間隔","投稿","上限なし","360秒 / 60分","180秒 / 30分"],[60,20,5,2].map(seconds=>{
+ const suffix="T2-I"+String(seconds).padStart(2,"0")+"-M3";
+ const control=a.find(r=>r.condition==="E3-"+suffix);
+ const capped=["H","P"].map(flag=>D.caps.find(r=>r.condition==="E3cap-"+flag+"-"+suffix));
+ return [seconds+"秒",n(control.posts),...[control,...capped].map(r=>count(r.delivered,r.posts))];
+}))}
+<p class="note">送信元1局から約30分の負荷を与えたときに観測期間中に届いた件数です。上限の時間窓により初期に使える枠が変わります。地図専用モードとは設定も対象も異なります。これらの上限は実験条件であり、機器の適合判定には使えません。</p></article>
+<article class="row">${title("復旧の兆候を聞いて再送を早めると","E5 相当　SF7・各50試行")}
+<div class="controls">${select("restorePanel","断の条件",D.restore_summary.filter(r=>!r.resend_on_recovery).map(r=>{
+ const s=+r.condition.split("-")[2].slice(1),four=r.condition.includes("-T2-");
+ return [r.condition,(four?"4局　":"20局　")+(s?(four?"受付を隔離 ":"各リンク平均 ")+n(s)+"秒":"障害なし")];
+}),"E2-T2-D0600-M4")}</div>
+<div id="restoreOut"></div>
+<p class="note">同じ投稿時刻、送信元、宛先で比較。受信箱の重複排除と送信箱の間隔制御は無効です。復旧後の列は4局で隔離中に出した個別連絡だけを集計し、平均待ちはそのうち届いた分に限ります。20局には全局共通の復旧時刻がありません。<a href="restore_summary.csv">再送の比較表</a></p></article>
+<article class="row">${title("復帰時に一斉再送を避ける","追加試験　SF9・600秒断・R1有効")}
+${table(["再送間隔","受信箱の重複排除","180秒以内","重複行","再送/30秒 最大","復帰後の平均待ち","全送信数"],D.spacing.map(r=>[n(r.spacing)+"秒",r.msg_dedup?"有効":"無効",count(r.within180,r.posts),n(r.inbox_extra),n(r.max_peak_30),n(r.recovery_mean)+"秒",n(r.all_tx)]))}
+<p class="note">送信箱から再度取り出す間隔を局単位で制限。初回送信や無線の全フレームへの制御ではありません。平均待ちは途絶中に依頼して後で届いた投稿に限ります。重複排除で受信箱の行が減っても無線再送は残ります。</p></article>`;
+function restore(){
+ const rows=D.restore_summary.filter(r=>r.condition===$("restorePanel").value);
+ $("restoreOut").innerHTML=table(["前倒し","送信から120秒以内","送信から1時間以内","観測終了まで","復旧後120秒以内","復旧後の平均待ち","受信箱の重複行","再送/30秒 最大","全送信数"],
+ rows.map(r=>[r.resend_on_recovery?"有効（R1）":"無効（M4）",count(r.within120,r.posts),count(r.within3600,r.posts),count(r.delivered,r.posts),
+ r.during_cut===""?"―":count(r.within120_of_reconnect,r.during_cut),fmt(r.recovery_mean,"秒"),n(r.inbox_extra),n(r.max_peak_30),n(r.all_tx)]));
+}
+$("restorePanel").onchange=restore;
+restore();
+const experiments={E1:"中継局の停止",E2:"途絶と蓄積",E3:"投稿の集中",E3cap:"送信枠と到達"};
+function matrix(){
+ const top=$("topology").value, category=$("experiment").value;
+ const rows=D.matrix_summary.filter(r=>r.condition.includes("-"+top+"-")&&r.condition.startsWith(category+"-"));
+ function code(c){
+  const arr=c.split("-"), id=arr.at(-2), tag=arr.at(-1);
+  if(category==="E1")return id+(tag==="stop"?" 停止":" 維持");
+  return tag+"　"+(+id.slice(1))+"秒"+(category!=="E3cap"?"":arr[1]==="H"?"（60分枠）":"（30分枠）");
+ }
+ const rule={E1:"停止する条件では、停止以降に依頼した個別宛ての到達も示します。",E2:top==="T4"?"リンクごとに平均1,800秒の接続と、表に示す平均時間の途絶を繰り返す設定です。0秒は障害なし。":"受信局を表の秒数だけ隔離。未達を含めて集計しました。",E3:"表の秒数は平均投稿間隔。短いほど混んだ状態です。",E3cap:"表の秒数は平均投稿間隔。60分枠は360秒、30分枠は180秒までの設定です。"};
+ $("matrixOut").innerHTML='<p class="note">'+rule[category]+'</p>'+table(
+ ["条件","個別宛て","全体宛て","120秒以内","観測中に到達","試行平均",...(category==="E1"?["停止以降"]:[]),"全送信数"],
+ rows.map(x=>[code(x.condition),n(x.posts),n(x.group_messages),ratio(x.within120,x.posts),count(x.delivered,x.posts),n(x.delivery_mean_pct)+"%",
+   ...(category==="E1"?[x.after_start?count(x.delivered_after,x.after_start):"―"]:[]),n(x.all_tx)]));
+}
+function build(){
+ const current=$("experiment")?.value||"E1",top=$("topology").value;
+ const list=Object.entries(experiments).filter(([key])=>D.matrix_summary.some(r=>r.condition.startsWith(key+"-")&&r.condition.includes("-"+top+"-")));
+ $("testsel").innerHTML=select("experiment","実験",list,list.some(x=>x[0]===current)?current:"E1");
+ $("experiment").onchange=matrix;
+ matrix();
+}
+$("topology").onchange=build;
+build();
+}
+function source(){
+const d=D.tests;
+const profiles=["SSS","OOO","OON","ONO","ONN","NOO","NON","NNO","NNN"];
+const components={O:"前回",N:"照会",S:"標準"};
+$("main").innerHTML=`<article class="row">${title("製品の構成と評価範囲","リポジトリと実証記録を照合")}
+<p><strong>手元のスマホ → BLE → PiとE220 → LPWAの中継 → 相手のPi → BLE → スマホ</strong></p>
+<div class="half">
+<div><h3>現在のソースで確認</h3><p>Pi 4B、Python、BlueZ、UART接続のLoRa、通常のメッセージ保存はSQLite。L76Kによる局の測位は任意です。現地の端末ごとの搭載状況と設定は未確認です。</p></div>
+<div><h3>計画中の専用基板</h3><p>Piを残して電源保護、電力測定、時刻保持、停電検知、GNSS接続などをまとめる方針。保持電源、量産用の基板、省電力マイコンは今後の評価対象です。</p></div>
+</div><p class="subtle note">神谷さんの通常版と、この会話の地図専用版は別の通信方式です。スマホのGPSを使う報告、局で得た測位、設置位置の記録を区別します。公表済みアプリや実証機には今回の変更を反映していません。</p></article>
+<article class="row">${title("前回の地図版との組み合わせ","4局の相互動作・"+n(d.version_trials)+"試行")}
+<p>「前回」は今回の開発前の地図専用版、「標準」は今回の既定の地図版、「照会」は今回の追加照会です。中継候補2局は同じ版。各欄は50件中の到達数と受領確認数です。</p>
+${table(["送信・中継・受付","維持","中継変更","85秒断","完全分断"],profiles.map(k=>[
+ k.split("").map(c=>components[c]).join("・"),...["stable","change","return85","isolated"].map(s=>{
+ const r=D.versions.find(x=>x.mode===k&&x.scenario===s);
+ return "到達 "+n(r.desk180)+"　確認 "+n(r.ack180);
+ })]))}
+<p class="note">同一名簿、SF9、間隔240秒。通常チャットとの混在や実機試験は含みません。標準だけ・照会だけの行は障害試験の再確認です。<a href="versions.csv">比較表</a>　<a href="mixed.csv">試行別の記録</a></p></article>
+<div class="row half"><article>${title("シミュレーションの条件","地図専用モード")}
+<ul><li>送信者も受付も歩行。名簿と鍵を共有済みの仮想局。固定の中継局や全局の位置情報を使わず、局ごとに経路を判断。</li>
+<li>変調は SF9 を中心に SF7 も比較。帯域幅125 kHz、仮の基準距離200 m。遮蔽、受信変動、3%のランダム損失、衝突、半二重を含むモデル。</li>
+<li>市域の投稿は起動180秒後から。中継7局まで、最大8区間。1局の設定は原則4,096 B/分、180秒/時。</li>
+<li>地区中心と全域移動、受付変更の有無は別の条件。原則各3組。1万局の追加比較だけは乱数107の1組でそろえ、主な方式の3組とも重なるので合算しません。<a href="area107.csv">1組だけの集計</a></li></ul></article>
+<article>${title("集計の検査","市域と密集試験の合計")}
+${kv([["重複を除く試行",n(d.trials)],["除外した同一の再実行",n(d.agreeing_repeats)],["投稿",n(d.reports)],["送信フレーム",n(d.frames)],["全局宛て送信",n(d.no_dest)],["最大フレーム長",fmt(d.max_frame," B")],["追加の4局障害試験",n(d.fault_trials)+" 試行"]])}
+<p class="subtle note">全局宛て送信がゼロでも空中では他局が電波を受けます。署名付きの経路情報は近隣局から見え、モニター受信には他局宛ての負荷があります。</p></article></div>
+<article class="row">${title("事前に局の設定をそろえる","合成名簿の照合")}
+<p>仮の${n(d.fleet_reviewed)}局・625受付を照合。異常を注入した別の試験では、受付の欠落、局番号の重複、SFの混在、名簿の相違、受信設定の相違を検出しました。無線機から設定を読み出す試験は行っていません。</p></article>
+<article class="row">${title("未検証の範囲","実運用を判断する前に")}
+<p>実機の無線到達距離、モジュール版とアンテナ、受信監視、AUX、UARTの詰まり、連続運転、電力、時計、端末の同時利用、担当者の処理を検証していません。地図の情報は15分で期限切れとなり、電源断で失われます。</p>
+<p>この画面は手元の結果の閲覧用です。災害の発生や人の位置を示すものではありません。仮想距離を避難先や通行可能な道路の判定に使わないでください。</p></article>
+<article class="row">${title("元データを開く","同じフォルダーの資料")}
+<p class="note">HTML単体で比較できます。<a href="../guide.html">報告書</a> と <a href="../guide.html#methods">試験条件・指標の解説</a>、CSVも開く場合は、ZIPを展開してフォルダー構成を保ってください。</p>
+<div class="linklist">${Object.entries({"../README.md":"報告書","../system.md":"製品構成","../protocol.md":"方式と互換性","../evaluation.md":"評価計画","../reproduce.md":"再現手順","summary.csv":"条件別集計","runs.csv":"試行別","posts.csv":"投稿別・通過経路","access.csv":"経路の有無","cohorts.csv":"経路と到達の照合","carriers.csv":"別受付への複製","faults.csv":"分断・再起動","deadlines.csv":"通常版の期限","caps.csv":"送信時間制限","spacing.csv":"復帰時の再送","paired.csv":"試行単位の比較","fleet.json":"名簿照合","audit.json":"集計検査"}).map(([href,l])=>`<a href="${href}">${l}</a>`).join("")}</div></article>`;
+}
+function render(focus){
+stop();
+document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===state.tab)));
+({area,fixed:fixedPanel,notice:noticePanel,fault:faultPanel,trace,base:baseline,source})[state.tab]();
+if(focus && $(focus))$(focus).focus({preventScroll:true});
+}
+$("tabs").innerHTML=Object.entries(tabs).map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join("");
+$("tabs").addEventListener("click",e=>{if(!e.target.dataset.tab)return;state.tab=e.target.dataset.tab;render();window.scrollTo(0,0)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+render();
+</script>
+</body>
+</html>

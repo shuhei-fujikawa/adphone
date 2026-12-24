@@ -22,10 +22,12 @@ const bundle = await build({
   define: { __DEV__: "false", "process.env.NODE_ENV": '"production"' },
 });
 const code = bundle.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+const qrLicenses = (await readFile("docs/qr-licenses.txt","utf8")).replace(/\r\n?/g,"\n").replaceAll("--","—");
 const html = `<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<!-- ${qrLicenses} -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00685c">
 <link rel="icon" href="data:image/svg+xml;base64,__ICON__">

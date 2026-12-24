@@ -27,7 +27,7 @@ const watch: PlatformFeed["watch"] = async (update, fail) => {
   return () => subscription.remove();
 };
 const listen: Radio["listen"] = handler => subscribeMessages(msg => {
-  if (msg.dest === BROADCAST) handler(msg.text);
+  if (msg.dest === BROADCAST) handler(msg.text, msg.src);
 });
 
 export default function RecoveryScreen() {

@@ -1,0 +1,8 @@
+# The verification command compares reproduced tables byte for byte.
+adphone-pi/docs/field-study/results/** -text
+adphone-pi/docs/field-study/example-radio/** -text
+adphone-pi/lpwa/experiments/sim/** -text
+adphone-pi/lpwa/lpwa.sh text eol=lf
+adphone-pi/lpwa/sim/field_view.html text eol=lf
+downloads/AdPhone-Field-Study-Local.zip binary
+downloads/AdPhone-Field-Study-Local.zip.sha256 text eol=lf

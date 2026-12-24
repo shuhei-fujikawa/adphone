@@ -1,8 +1,19 @@
 import { cellFor, type Contact, type Zone } from "./contact";
 import type { Point } from "./geo";
+import { recentStations, stationCell, type StationRecord } from "./station";
 
 // This scenario uses real streets, with synthetic radio evidence only.
 export const START = { lat: 26.5905, lng: 127.9795 };
+export type StationScene = "normal" | "moved" | "stale";
+// Scenario snapshots only. Changing the station's cell never changes a street.
+export function drillStations(scene: StationScene, now: number) {
+  const sample = (station: number, lat: number, lng: number, ack: boolean, age: number): StationRecord =>
+    ({ station, ...stationCell({lat, lng}), ack, via:"drill", at:now - (scene === "stale" ? 245_000 : age) });
+  return recentStations([
+    scene === "moved" ? sample(17,26.5953,127.9774,false,5000) : sample(17,26.5914,127.9795,false,20_000),
+    { ...sample(21,26.5922,127.9806,true,35_000), pattern:"repeated" },
+  ], now);
+}
 export function drill(p: Point, now: number, tested = false, shared = false) {
   const zones: Zone[] = [];
   function sample(lat: number, lng: number, kind: Zone["kind"], minutes: number) {

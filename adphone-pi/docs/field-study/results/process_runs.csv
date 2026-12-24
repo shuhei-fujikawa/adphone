@@ -1,0 +1,14 @@
+scenario,seed,processes,tx,directed_frames,max_bytes,unavailable,replayed
+steady,17,4,87,4,146,29,4
+steady,23,4,85,4,146,23,4
+change,17,4,83,6,155,31,4
+change,23,4,85,5,146,27,4
+cut,17,4,86,5,146,44,2
+cut,23,4,87,5,146,39,2
+rejoin,17,4,84,8,146,38,6
+rejoin,23,4,85,8,149,32,6
+restart,17,4,86,4,149,31,4
+restart,23,4,82,4,149,25,4
+together,17,20,426,25,155,66,19
+together,23,20,432,25,149,67,20
+together,41,20,430,27,149,66,20

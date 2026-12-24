@@ -1,6 +1,6 @@
 import nago from "../assets/recovery/nago.json";
 import { CELL, latestByCell, type Zone } from "./contact";
-import { accuracyOk, direction, distance, distanceLabel, project, valid, type Fix, type Point } from "./geo";
+import { accuracyOk, direction, distance, distanceLabel, inCell, project, valid, type Fix, type Point } from "./geo";
 import { snap, streets, type Segment, type Streets } from "./roads";
 
 export const HAZARD = ["未選択", "洪水", "土砂災害", "高潮", "地震", "津波", "大規模な火事", "内水氾濫", "火山現象"];
@@ -124,25 +124,6 @@ export function plan(fix: Fix | null, hazard: number, blocks: Block[], now: numb
   return { routes, why: routes.length ? "" : "使える徒歩経路を確認できません。自治体の案内と現地の標識を確認してください。", candidates };
 }
 
-// Clip the route against actual cell boundaries. Only annotate the already chosen
-// route. No radio measurement or check-in can change a destination or a road cost.
-function enters(a: Point, b: Point, zone: Zone): number | null {
-  let enter = 0;
-  let leave = 1;
-  for (const key of ["lat", "lng"] as const) {
-    const delta = b[key] - a[key], base = zone[key] - a[key];
-    if (!delta) {
-      if (Math.abs(base) >= CELL / 2) return null;
-      continue;
-    }
-    const p = (base - CELL / 2) / delta, q = (base + CELL / 2) / delta;
-    enter = Math.max(enter, Math.min(p, q));
-    leave = Math.min(leave, Math.max(p, q));
-    if (leave <= enter) return null;
-  }
-  return enter;
-}
-
 export function signalOnRoute(route: Route | null, zones: Zone[], now: number) {
   if (!route) return null;
   const signals = latestByCell(zones, now).filter(z => z.kind === "ack" || z.kind === "internet" || z.kind === "worked");
@@ -151,8 +132,8 @@ export function signalOnRoute(route: Route | null, zones: Zone[], now: number) {
     const a = route.path[i - 1], b = route.path[i], length = distance(a, b);
     let match: { zone: Zone; distance: number } | null = null;
     for (const zone of signals) {
-      const t = enters(a, b, zone);
-      if (t !== null && (!match || total + t * length < match.distance)) match = { zone, distance: total + t * length };
+      const t = inCell(a, b, zone, CELL)?.enter;
+      if (t != null && (!match || total + t * length < match.distance)) match = { zone, distance: total + t * length };
     }
     if (match) return match;
     total += length;

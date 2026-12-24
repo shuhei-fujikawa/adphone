@@ -1,0 +1,42 @@
+<defs>
+  <pattern id="waves" x="0" y="0" width="39" height="28" patternUnits="userSpaceOnUse">
+    <path d="M4 7q4 3 8 0t8 0m-1 14q4 3 8 0t8 0" stroke="#bee5ee" fill="none" stroke-width="1.4"/>
+  </pattern>
+  <pattern id="homes" x="0" y="0" width="50" height="39" patternUnits="userSpaceOnUse">
+    <path d="M4 5h12v9H4zM22 4h19v12H22zM8 21h19v11H8zM32 24h9v9h-9z" fill="#d3dcd5" stroke="#c8d4cc" stroke-width=".75"/>
+  </pattern>
+  <pattern id="green" width="36" height="32" patternUnits="userSpaceOnUse">
+    <circle cx="6" cy="26" r="3.5" fill="#a4d4b8"/><circle cx="24" cy="8" r="4" fill="#9ac8aa"/>
+    <circle cx="15" cy="16" r="2.6" fill="#b1d6b5"/>
+  </pattern>
+  <path id="avenues" d="M-5 55H90L135 10V-6 M0 157H91L134 114H207L248 73H306L321 58H455 M-6 252H91L135 208H197L267 138H323L364 97V-8 M91 320V157 M166 208V-7 M167 157H249 M48 261V114 M87 114H48L4 70 M130 310V277L196 210 M91 252L108 269V317 M207 114V156L166 197 M364 310V97 M307 138V193L254 246V315 M116 208H14 M267 138V74 M196 208L239 251V312 M239 251H377L443 185 M301 319V251 M22 310H181L239 251 M307 193H443 M364 97H442 M364 58H302L267 22H208L166 64H88 M91 157V54 M329 138H445 M135 208V114 M364 251L427 310"/>
+  <path id="sideStreets" d="M39 94H91L123 62 M88 135H12 M116 155V209 M60 159V254 M10 180H117 M76 208V251 M104 310L134 280H222 M169 279V238L169 212 M166 157V115 M169 180H230 M134 134H207 M110 39H212 M210 65H247 M207 114H266 M269 75V133 M284 138V94H326V74 M227 159L308 240H365 M220 189H282L305 164H362 M273 189V228 M311 138V68 M342 119V251 M307 216H411 M277 310V228 M223 293H257 M178 280H208 M318 283H393 M398 98V251 M399 165H442 M328 38V0 M15 27H87"/>
+</defs>
+<rect width="440" height="310" fill="#e9ede6"/>
+<rect x="0" y="0" width="440" height="310" fill="url(#homes)" opacity=".77"/>
+<path fill="#c8e0c1" d="M0 110V-3H134L90 54H50Z M167 0H440V100H365L306 100V76H248L208 114H165Z M266 138V76H297V130Z M92 157L134 116V188H92Z M135 115H206V157H135Z"/>
+<path fill="url(#green)" d="M0 110V0H134L90 54H50Z M167 0H440V100H365L306 100V76H248L208 114H165Z M92 157L134 116H205V152H135V188H92Z"/>
+<g fill="none" stroke="#aacba6" stroke-width="1.4">
+  <path d="M8 93Q32 45 67 40T114-2 M-3 71Q25 31 49 28T97-4 M169 94Q198 78 216 43T256-1 M169 74Q193 65 202 34T221 0 M307 92Q355 68 440 80 M301 78Q359 57 440 66"/>
+</g>
+<path fill="none" stroke="#f7fff3" stroke-width="3" d="M114 165q4-32 29-24t35-16 M198 83q32-15 48-41t51-36"/>
+<g fill="none" stroke-linejoin="round">
+  <use href="#sideStreets" stroke="#f9fbfa" stroke-width="4"/>
+  <use href="#avenues" stroke="#d3dacf" stroke-width="10.5"/>
+  <use href="#avenues" stroke="#fff" stroke-width="8.5"/>
+</g>
+<g stroke="#b6c8c6" stroke-width="1.3" fill="#d6e2df">
+  <path d="M57 62h27v28H62v-7h-5z M255 81h6v23h-16V94h10z M201 225l22 21v24h-14v-20l-19-16z M276 148h23v14h-23z M319 151h15v31h-15z"/>
+</g>
+<path d="M-10 272H52l18 22h35v-10h30v15h64l38-16h36l19-23h96l58-55V320H-10Z" fill="#aedce9" stroke="#88b8ca" stroke-width="2"/>
+<path d="M-10 272H52l18 22h35v-10h30v15h64l38-16h36l19-23h96l58-55V320H-10Z" fill="url(#waves)"/>
+<g fill="#577469" font-size="12" font-weight="600" stroke="#e7f0e5" stroke-width="4" paint-order="stroke">
+  <text x="119" y="98">中央公園</text><text x="266" y="179">商店街</text>
+  <text x="307" y="290" fill="#3c7186" stroke="#b9e1ec">みなと湾</text>
+</g>
+<g transform="translate(25 26)"><circle cx="0" cy="3" r="17" fill="white" opacity=".96"/><path d="M0-9L-6 13 0 9 6 13Z" fill="#3d6069"/><path d="M0-9 0 9 6 13Z" fill="#758f94"/></g>
+<g transform="translate(365 281)" fill="#224457" font-size="12" font-weight="600">
+  <rect x="-6" y="-14" width="64" height="33" rx="6" fill="white" opacity=".93"/>
+  <text x="25" text-anchor="middle" y="0">50 m</text>
+  <path d="M0 6v5h50V6" stroke="#254656" fill="none" stroke-width="2"/>
+</g>

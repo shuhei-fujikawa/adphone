@@ -60,3 +60,22 @@ export function cellDistanceLabel(origin: Point, z: Point) {
   if (d < 160) return "この付近";
   return direction(origin, z) + " 約" + distanceLabel(Math.round(d / 100) * 100);
 }
+
+// Clip the route against actual cell boundaries. Only annotate the already chosen
+// route. No radio measurement or check-in can change a destination or a road cost.
+export function inCell(a: Point, b: Point, zone: Point, size: number) {
+  let enter = 0;
+  let leave = 1;
+  for (const key of ["lat", "lng"] as const) {
+    const delta = b[key] - a[key], base = zone[key] - a[key];
+    if (!delta) {
+      if (Math.abs(base) >= size / 2 - 1e-12) return null;
+      continue;
+    }
+    const p = (base - size / 2) / delta, q = (base + size / 2) / delta;
+    enter = Math.max(enter, Math.min(p, q));
+    leave = Math.min(leave, Math.max(p, q));
+    if (leave <= enter) return null;
+  }
+  return { enter, leave };
+}

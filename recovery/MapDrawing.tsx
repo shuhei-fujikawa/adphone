@@ -4,7 +4,11 @@ import background from "../assets/recovery/background.json";
 import { CELL, type Evidence, type Zone } from "./contact";
 import { METRES, scaleX, type Point } from "./geo";
 import { streets } from "./roads";
+import type {Atlas} from "./localAtlas";
 import type { Block } from "./route";
+import { STATION_CELL } from "./station";
+import type { StationHint } from "./stationRoute";
+import {ISSUES,mapKey,type Incident} from "./incident";
 import { C } from "./ui";
 
 export type Frame = { origin: Point; width: number; height: number; ppm: number };
@@ -30,7 +34,7 @@ function box(rings: number[][][]): Boxed {
 const water = background.water.map(box);
 const rail = background.rail.map(line => box([line]));
 const rivers = background.stream.map(line => box([line]));
-function drawing(frame: Frame) {
+function drawing(frame: Frame, atlas?:Atlas|null) {
   const { width, height, origin, ppm } = frame;
   const { x, y } = viewport(frame);
   function lines(items: Boxed[], closed: boolean) {
@@ -43,7 +47,7 @@ function drawing(frame: Frame) {
     }
     return d;
   }
-  const roads = streets().near(origin, width / (2 * ppm) + 10, height / (2 * ppm) + 10);
+  const roads = (atlas?.roads??streets()).near(origin, width / (2 * ppm) + 10, height / (2 * ppm) + 10);
   const labels: { x: number; y: number; name: string }[] = [];
   const placed = new Set<string>();
   function nameAt(name: string, left: number, top: number) {
@@ -53,7 +57,7 @@ function drawing(frame: Frame) {
     if (labels.some(l => Math.abs(l.x - x0) < (name.length + l.name.length) * 7 + 18 && Math.abs(l.y - y0) < 42)) return;
     placed.add(name); labels.push({ x: x0, y: y0, name });
   }
-  for (const p of background.labels) nameAt(p.name, x(p.lng), y(p.lat));
+  if(!atlas)for (const p of background.labels) nameAt(p.name, x(p.lng), y(p.lat));
   const paths = ["", "", "", ""];
   for (const { a, b, road, width: weight } of roads) {
     const x1 = x(a.lng), y1 = y(a.lat), x2 = x(b.lng), y2 = y(b.lat);
@@ -65,8 +69,8 @@ function drawing(frame: Frame) {
   return { paths, labels, lake: lines(water, true), river: lines(rivers, false), railway: lines(rail, false), streets: roads.length };
 }
 
-export const StreetLayer = memo(function StreetLayer({ frame }: { frame: Frame }) {
-  const data = useMemo(() => drawing(frame), [frame]);
+export const StreetLayer = memo(function StreetLayer({ frame,atlas }: { frame: Frame;atlas?:Atlas|null }) {
+  const data = useMemo(() => drawing(frame,atlas), [frame,atlas]);
   const widths = [0, 2.2, 4.8, 8.4].map(n => Math.max(1, n * Math.min(2.4, Math.max(0.46, frame.ppm * 1.25))));
   return <G>
     <Rect width={frame.width} height={frame.height} fill="#E6ECE9" />
@@ -124,6 +128,37 @@ export function ZoneLayer({ zones, frame }: { zones: Zone[]; frame: Frame }) {
         <Rect x={l+7} y={tag} rx={6} width={width} height={size+10} fill={edge} />
         <SvgText x={l+7+width/2} y={tag+size+3} textAnchor="middle" fill="#fff" fontWeight="bold" fontSize={size}>{label}</SvgText>
       </G>}
+    </G>;
+  })}</G>;
+}
+
+export function StationLayer({ frame, hint }: { frame: Frame; hint: StationHint }) {
+  const { x, y, w, h } = viewport(frame);
+  const a = hint.station;
+  const wide = w * STATION_CELL / CELL, high = h * STATION_CELL / CELL;
+  const left = x(a.lng) - wide/2, top = y(a.lat) - high/2;
+  const line = "M" + hint.points.map(p => x(p.lng) + "," + y(p.lat)).join("L");
+  const color = "#7C408B";
+  return <G>
+    <Rect x={left} y={top} width={wide} height={high} fill="#BC8ADC" fillOpacity={0.12}
+      stroke={color} strokeWidth={2} strokeDasharray="5 4" />
+    <Path d={line} fill="none" stroke={color} strokeWidth={16} strokeLinejoin="round" strokeLinecap="round" />
+    {wide >= 35 && <G>
+      <Rect x={left} y={top} width={34} height={21} fill={color} rx={4}/>
+      <SvgText x={left+17} y={top+15} textAnchor="middle" fill="#fff" fontWeight="bold" fontSize={12}>局</SvgText>
+    </G>}
+  </G>;
+}
+
+export function IncidentLayer({frame,incidents}:{frame:Frame;incidents:Incident[]}) {
+  const {x,y}=viewport(frame);
+  return <G>{[...incidents].reverse().map(p=>{
+    const cx=x(p.lng), cy=y(p.lat), issue=ISSUES[p.kind-1];
+    if(cx< -20||cx>frame.width+20||cy< -10||cy>frame.height+40)return null;
+    return <G key={mapKey(p)}>
+      <Path d={"M"+cx+","+cy+"l-8 -15h16Z"} fill={issue.color} stroke="#fff" strokeWidth={2}/>
+      <Circle cx={cx} cy={cy-22} r={13} stroke="#fff" strokeWidth={2.5} fill={issue.color}/>
+      <SvgText x={cx} y={cy-17} textAnchor="middle" fontWeight="bold" fontSize={14} fill="#fff">{issue.short}</SvgText>
     </G>;
   })}</G>;
 }

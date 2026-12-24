@@ -6,6 +6,8 @@ import { cellFor, contact, currentAck, decodeZone, encodeZone, observe, peerSumm
 import { accuracyOk, ageMs, valid, type Fix } from "./geo";
 import type { Block } from "./route";
 import { encodeReport, MESSAGES } from "./report";
+import { captureStation, decodeStation, encodeStation, recentStations, recordStation, sameObservation,
+  STATION_PREFIX, STATION_TTL, STATION_FIX_AGE, stillInArea, type StationDraft, type StationRecord } from "./station";
 
 export type PlatformFeed = {
   foreground: boolean;
@@ -45,13 +47,18 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
   const [locating, locate] = useState(false);
   const [problem, setProblem] = useState("");
   const [zones, updateZones] = useState<Zone[]>([]);
+  const [stations, updateStations] = useState<StationRecord[]>([]);
+  const [gpsRun, refresh] = useState(0);
+  const [watching, setWatching] = useState<{ session: number; addr?: number; since: number } | null>(null);
   const [reports, setReports] = useState<Block[]>([]);
   const [chats, setChats] = useState<QuickMessage[]>([]);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [probe, setProbe] = useState<Receipt | null>(null);
+  const [probeArea, setProbeArea] = useState<{ key: string; observation: StationDraft | null } | null>(null);
   const [error, setError] = useState("");
   const [last, setLast] = useState(0);
   const [lastShare, setLastShare] = useState(0);
+  const [lastStation, setLastStation] = useState(0);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const ack = currentAck(radio, probe, now);
@@ -60,21 +67,56 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
   const ready = accuracyOk(fix, now);
   const sendWait = Math.max(0, Math.ceil((last + 15_000 - now) / 1000));
   const shareWait = Math.max(0, Math.ceil((lastShare + 120_000 - now) / 1000));
+  const stationWait = Math.max(sendWait, Math.ceil((lastStation + 120_000 - now) / 1000));
+  const addr = radio.gateway?.addr;
+  const { listen, requestNodes, session, connection } = radio;
+  // Bind a probe to at most one observation, even if GPS crosses a cell
+  // boundary while the status is displayed. Never move the ACK with the phone.
+  useEffect(() => {
+    if (probeArea?.observation && (!active || !locating || !ack ||
+        ageMs(probeArea.observation.at, now) > STATION_FIX_AGE)) {
+      setProbeArea({key: probeArea.key, observation: null});
+      return;
+    }
+    if (!ack || !probe || probeArea?.key === probe.key || ageMs(ack, now) > STATION_FIX_AGE) return;
+    const matched = active && locating && watching?.session === session && watching.addr === addr
+      ? captureStation(radio, fix, watching.since, now, ack) : null;
+    // GPS and BLE callbacks may arrive together. Only a fix taken at or
+    // before the ACK is eligible, even if React processes that fix later.
+    if (matched?.ack) setProbeArea({ key: probe.key, observation: matched });
+  }, [ack, probe, probeArea, active, locating, watching, session, addr, radio, fix, now]);
+  const stationAt = (time: number) => {
+    if (!active || !locating || watching?.session !== session || watching.addr !== addr) return null;
+    const current = captureStation(radio, fix, watching.since, time);
+    const previous = probeArea?.observation;
+    return previous && previous.at >= Math.floor(watching.since / 1000) * 1000 &&
+      probeArea.key === probe?.key && currentAck(radio, probe, time) &&
+      stillInArea(previous, current, time) ? previous : current;
+  };
+  const stationDraft = stationAt(now);
 
   const clear = useCallback(() => {
     locate(false);
     setFix(null);
     updateZones([]);
+    updateStations([]);
+    setWatching(null);
     setChats([]);
     setReports([]);
     setProblem("");
     setReceipt(null);
     setProbe(null);
+    setProbeArea(null);
     setError("");
   }, []);
   useEffect(() => { if (!enabled) clear(); }, [enabled, clear]);
   useEffect(() => {
-    if (!active || !locating) return;
+    if (!active || !locating) { setWatching(null); return; }
+    // Restart on BLE handover and foreground return. Never associate a fix
+    // collected before this connection with the new Pi.
+    const since = Date.now();
+    setWatching({session, addr, since});
+    setFix(null);
     let closed = false;
     let stop: (() => void) | undefined;
     const fail = (reason: string) => {
@@ -85,7 +127,7 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
     };
     const timeout = setTimeout(() => fail("測位できません。移動せずに地図で出発点を指定できます。"), 25_000);
     watch(p => {
-      if (closed || !valid(p) || p.source !== "gps") return;
+      if (closed || !valid(p) || p.source !== "gps" || !Number.isFinite(p.at)) return;
       clearTimeout(timeout);
       setProblem("");
       setFix(p);
@@ -94,14 +136,18 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
       else stop = unsubscribe;
     }).catch(() => fail("GPSを使用できません。権限を確認するか地図で指定してください。"));
     return () => { closed = true; clearTimeout(timeout); stop?.(); };
-  }, [active, locating, watch]);
+  }, [active, locating, watch, gpsRun, session, addr]);
 
-  const { listen, requestNodes, session, connection } = radio;
   useEffect(() => {
     if (!active) return;
-    const off = listen(text => {
+    const off = listen((text, source) => {
       const at = Date.now();
       if (text.length > 512 || isMine(text, at)) return;
+      if (text.startsWith(STATION_PREFIX)) {
+        const observation = decodeStation(text, at, "mesh", source);
+        if (observation && observation.station !== addr) updateStations(prev => recordStation(prev, observation, at));
+        return;
+      }
       const zone = decodeZone(text, at);
       if (zone) updateZones(prev => record(prev, zone, at));
       if (text.startsWith("ADPH|") && text.length <= 512) {
@@ -120,7 +166,7 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
         ...prev.filter(item => item.at !== chat.timestamp * 1000 || item.text !== chat.text)].slice(0, 8));
     });
     return off;
-  }, [active, listen]);
+  }, [active, listen, addr]);
   useEffect(() => {
     if (!active || connection !== "connected") return;
     const update = () => { requestNodes().catch(() => setError("局の情報を取得できません。")); };
@@ -141,6 +187,8 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
       return prev.some(z => ageMs(z.at, now) >= TTL) ? recent(prev, now) : prev;
     });
     setChats(prev => prev.some(c => ageMs(c.at, now) >= TTL) ? prev.filter(c => ageMs(c.at, now) < TTL) : prev);
+    updateStations(prev => prev.some(s => ageMs(s.at, now) >= STATION_TTL)
+      ? recentStations(prev, now) : prev);
   }, [active, condition, proof, now, fix]);
 
   function makeCode(nonce: string, at: number) {
@@ -171,11 +219,28 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
     return true;
   }
 
-  async function send(action: Action, value?: number | string, station?: number) {
+  function stationPayload(draft: StationDraft, nonce: string, at: number) {
+    return sameObservation(draft, stationAt(at), at) ? encodeStation(draft, nonce, at) : null;
+  }
+  function issueStation(draft: StationDraft) {
+    const at = Date.now(), nonce = token();
+    const code = stationPayload(draft, nonce, at);
+    if (code) remember(nonce, at);
+    return code;
+  }
+  function acceptStation(text: string) {
+    const at = Date.now(), code = text.trim();
+    const s = decodeStation(code, at, "code");
+    if (!active || !s || isMine(code, at) || s.station === addr) return false;
+    updateStations(prev => recordStation(prev, s, at));
+    return true;
+  }
+  async function send(action: Action, value?: number | string, station?: number, draft?: StationDraft) {
     const at = Date.now();
     const gate = radio.gateway;
     if (pending.current || !active || !gate || !peerSummary(radio, at).online ||
-        at - last < 15_000 || (action === "share" && at - lastShare < 120_000)) return;
+        at - last < 15_000 || (action === "share" && at - lastShare < 120_000) ||
+        (action === "station" && at - lastStation < 120_000)) return;
     const nonce = token();
     const individual = action === "probe" || action === "report";
     const to = action === "probe" && typeof value === "number" ? value : action === "report" ? station : undefined;
@@ -187,6 +252,7 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
     if (!individual && gate.group !== true) { setError("グループ通信の設定を確認してください。"); return; }
     if ((action === "message" || action === "report") && !MESSAGES.includes(String(value))) return;
     const text = action === "probe" ? "ADCK|1|" + nonce :
+      action === "station" ? (draft ? stationPayload(draft, nonce, at) : null) :
       action === "report" ? (to === undefined ? null : encodeReport(gate.addr, to, nonce, at, String(value))) :
       action === "message" ? ["ADCH", "v1", nonce, "近くの端末", "", Math.floor(at / 1000), value].join("|") :
       makeCode(nonce, at);
@@ -197,9 +263,10 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
     setBusy(true);
     remember(nonce, at);
     setReceipt(request);
-    if (action === "probe") setProbe(request);
+    if (action === "probe") { setProbeArea(null); setProbe(request); }
     setLast(at);
     if (action === "share") setLastShare(at);
+    if (action === "station") setLastStation(at);
     try {
       const result = await radio.send(text, request.key, to);
       if (!result) setError("接続が切れました。送信結果は未確認です。");
@@ -212,10 +279,13 @@ export function useField(feed: PlatformFeed, enabled: boolean, now: number) {
   }
 
   return {
-    fix, locating, problem, condition, peers, zones: recent(zones, now), chats, reports,
+    active, fix, locating, problem, condition, peers, zones: recent(zones, now), chats, reports,
     inbox: active && connection === "connected" ? (radio.stationInbox ?? []).filter(row =>
       row.dest === radio.gateway?.addr && ageMs(row.at, now) < TTL) : [],
     ack, probe, receipt, error, busy, sendWait, shareWait, radio, send, clear, note, issue, accept,
+    stations: recentStations(stations, now).filter(s => !s.conflict && s.station !== addr),
+    stationDraft, stationWait, issueStation, acceptStation,
+    refreshGps() { setWatching(null); setFix(null); setProblem(""); refresh(n => n + 1); },
     shareable: ready && fix?.source === "gps" && ageMs(fix.at, now) <= 20_000,
     gps() { setProblem(""); setFix(null); locate(!locating); },
     manual(p: Fix) { locate(false); setProblem(""); setFix(p); },

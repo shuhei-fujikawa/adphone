@@ -1,0 +1,5 @@
+resend_on_recovery,msg_dedup,seeds,posts,delivered,within180,inbox_extra,app_extra,resends,all_tx
+0,0,50,1000,1000,244,92,92,706,21345
+0,1,50,1000,1000,251,0,93,685,21579
+1,0,50,1000,1000,225,188,188,869,24235
+1,1,50,1000,1000,231,0,134,771,22916

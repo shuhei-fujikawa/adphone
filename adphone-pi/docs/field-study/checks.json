@@ -1,0 +1,368 @@
+{
+  "date_utc": "2026-12-23",
+  "environment": "local Windows PC",
+  "hardware": false,
+  "description": "Counts by test module and selected offline test runner output. The two source trees have different suites. Do not sum their counts.",
+  "upstream_python": {
+    "total": 373,
+    "elapsed_s": 44.887,
+    "modules": {
+      "test_airtime_cap": 19,
+      "test_analysis": 15,
+      "test_bridge_v2": 10,
+      "test_e220config": 8,
+      "test_exp_node": 22,
+      "test_explog": 12,
+      "test_flood_ack": 8,
+      "test_gateway": 17,
+      "test_gnss": 15,
+      "test_linkfilter": 8,
+      "test_mesh_v2": 30,
+      "test_meter_presence": 21,
+      "test_node_setup": 38,
+      "test_phase1_routing": 11,
+      "test_rangetest": 32,
+      "test_reliable": 16,
+      "test_sim": 13,
+      "test_sim_experiments": 8,
+      "test_sim_faults": 32,
+      "test_sim_viz": 26,
+      "test_simple3": 12
+    }
+  },
+  "local_python": {
+    "total": 703,
+    "elapsed_s": 116.496,
+    "modules": {
+      "test_adaptive_receipts": 6,
+      "test_airtime_cap": 19,
+      "test_analysis": 15,
+      "test_bridge_v2": 14,
+      "test_city_campaign": 8,
+      "test_delayed_retries": 8,
+      "test_desk_selection": 7,
+      "test_directory": 5,
+      "test_e220config": 8,
+      "test_exp_node": 22,
+      "test_explog": 13,
+      "test_extended_unicast": 8,
+      "test_field_routing": 13,
+      "test_field_study": 19,
+      "test_flood_ack": 8,
+      "test_gateway": 17,
+      "test_gnss": 15,
+      "test_link_check": 9,
+      "test_linkfilter": 8,
+      "test_map_dispatch": 24,
+      "test_map_field": 3,
+      "test_map_fleet": 5,
+      "test_map_ledger": 12,
+      "test_map_mobile": 23,
+      "test_map_recall": 6,
+      "test_map_transport": 19,
+      "test_map_uart": 1,
+      "test_mesh_v2": 32,
+      "test_meter_presence": 21,
+      "test_mobile_field": 3,
+      "test_mobile_routing": 20,
+      "test_mobile_sim": 9,
+      "test_motion": 4,
+      "test_municipal": 19,
+      "test_municipal_field": 5,
+      "test_municipal_results": 9,
+      "test_node_setup": 50,
+      "test_outbox_spacing": 7,
+      "test_phase1_routing": 14,
+      "test_rangetest": 32,
+      "test_receiver_index": 4,
+      "test_reliable": 31,
+      "test_return_receipts": 10,
+      "test_sim": 13,
+      "test_sim_experiments": 8,
+      "test_sim_faults": 35,
+      "test_sim_viz": 26,
+      "test_simple3": 12,
+      "test_station_area": 16,
+      "test_station_book": 8
+    }
+  },
+  "local_vitest": {
+    "total": 162,
+    "files": {
+      "recovery/stationHealth.test.ts": 5,
+      "recovery/route.test.ts": 11,
+      "recovery/station.test.ts": 27,
+      "recovery/incident.test.ts": 11,
+      "recovery/directory.test.ts": 24,
+      "recovery/sim/model.test.ts": 5,
+      "recovery/report.test.ts": 6,
+      "trustmap-scoring/tests/decay.test.ts": 6,
+      "trustmap-scoring/tests/integration.test.ts": 8,
+      "recovery/localAtlas.test.ts": 3,
+      "trustmap-scoring/tests/score.test.ts": 13,
+      "recovery/contact.test.ts": 12,
+      "trustmap-scoring/tests/cluster.test.ts": 10,
+      "trustmap-scoring/tests/outlier.test.ts": 5,
+      "trustmap-scoring/tests/codec.test.ts": 8,
+      "trustmap-scoring/tests/haversine.test.ts": 3,
+      "trustmap-scoring/tests/localDB.test.ts": 5
+    }
+  },
+  "station_vitest_upstream_python": {
+    "total": 5,
+    "files": {
+      "recovery/stationHealth.test.ts": 5
+    }
+  },
+  "typescript_no_emit_exit": 0,
+  "offline_browser": [
+    "320 568 walk, obstruction, ACK simulation, manual start, offline reload OK",
+    "390 844 walk, obstruction, ACK simulation, manual start, offline reload OK",
+    "667 375 walk, obstruction, ACK simulation, manual start, offline reload OK",
+    "768 1024 walk, obstruction, ACK simulation, manual start, offline reload OK",
+    "1024 768 walk, obstruction, ACK simulation, manual start, offline reload OK",
+    "1366 900 walk, obstruction, ACK simulation, manual start, offline reload OK",
+    "live interface with mocked GATT and GPS, user consent, own echo, stale fix, hazard and drill isolation OK",
+    "offline single file, no unexpected requests or console errors OK"
+  ],
+  "mesh_browser": [
+    {
+      "options": [],
+      "checks": [
+        "Pi 1 → 2 → 3 unicast and return ACK OK",
+        "One check-in reached the other page, no local echo or remote ACK promotion",
+        "Broadcast chat OK. Old probe receipt after relay loss/restoration did not certify a current connection."
+      ]
+    },
+    {
+      "options": [
+        "--directory"
+      ],
+      "checks": [
+        "224 peers, designated station without recent signal, search, missing station, cancel OK",
+        "Pi 1 → 2 → 3 unicast and return ACK OK",
+        "One check-in reached the other page, no local echo or remote ACK promotion",
+        "Broadcast chat OK. Old probe receipt after relay loss/restoration did not certify a current connection.",
+        "Directed report and ACK, no echo, separate history, replay and expiry OK"
+      ]
+    },
+    {
+      "options": [
+        "--municipal"
+      ],
+      "checks": [
+        "999 peers, designated station without recent signal, search, missing station, cancel OK",
+        "Pi 1 → 2 → 3 unicast and return ACK OK",
+        "One check-in reached the other page, no local echo or remote ACK promotion",
+        "Broadcast chat OK. Old probe receipt after relay loss/restoration did not certify a current connection.",
+        "Directed report and ACK, no echo, separate history, replay and expiry OK"
+      ]
+    },
+    {
+      "options": [
+        "--return"
+      ],
+      "checks": [
+        "999 peers, designated station without recent signal, search, missing station, cancel OK",
+        "Pi 1 → 2 → 3 unicast and return ACK OK",
+        "One check-in reached the other page, no local echo or remote ACK promotion",
+        "Broadcast chat OK. Old probe receipt after relay loss/restoration did not certify a current connection.",
+        "Directed report and ACK, no echo, separate history, replay and expiry OK"
+      ]
+    },
+    {
+      "options": [
+        "--desks"
+      ],
+      "checks": [
+        "999 peers, designated station without recent signal, search, missing station, cancel OK",
+        "Pi 1 → 2 → 3 unicast and return ACK OK",
+        "One check-in reached the other page, no local echo or remote ACK promotion",
+        "Broadcast chat OK. Old probe receipt after relay loss/restoration did not certify a current connection.",
+        "Directed report and ACK, no echo, separate history, replay and expiry OK"
+      ]
+    },
+    {
+      "options": [
+        "--stations"
+      ],
+      "checks": [
+        "Pi 1 → 2 → 3 unicast and return ACK OK",
+        "One check-in reached the other page, no local echo or remote ACK promotion",
+        "Broadcast chat OK. Old probe receipt after relay loss/restoration did not certify a current connection.",
+        "Rendered QR → local camera decoder → unconnected phone, manual acceptance, pace and stopped camera OK",
+        "GPS area Pi 1 → 2 → 3, consent, movement, ACK bound to location, offline guidance and expiry OK"
+      ]
+    },
+    {
+      "options": [
+        "--municipal",
+        "--stations"
+      ],
+      "checks": [
+        "999 peers, designated station without recent signal, search, missing station, cancel OK",
+        "Pi 1 → 2 → 3 unicast and return ACK OK",
+        "One check-in reached the other page, no local echo or remote ACK promotion",
+        "Broadcast chat OK. Old probe receipt after relay loss/restoration did not certify a current connection.",
+        "Directed report and ACK, no echo, separate history, replay and expiry OK",
+        "Rendered QR → local camera decoder → unconnected phone, manual acceptance, pace and stopped camera OK",
+        "QR handoff → 40 m walk → BLE pairing → new Pi 1 → 2 → 3 probe and ACK OK",
+        "GPS area Pi 1 → 2 → 3, consent, movement, ACK bound to location, offline guidance and expiry OK"
+      ]
+    },
+    {
+      "options": [
+        "--return",
+        "--stations"
+      ],
+      "checks": [
+        "999 peers, designated station without recent signal, search, missing station, cancel OK",
+        "Pi 1 → 2 → 3 unicast and return ACK OK",
+        "One check-in reached the other page, no local echo or remote ACK promotion",
+        "Broadcast chat OK. Old probe receipt after relay loss/restoration did not certify a current connection.",
+        "Directed report and ACK, no echo, separate history, replay and expiry OK",
+        "Rendered QR → local camera decoder → unconnected phone, manual acceptance, pace and stopped camera OK",
+        "QR handoff → 40 m walk → BLE only, intermediate radio down, no ACK OK",
+        "GPS area Pi 1 → 2 → 3, consent, movement, ACK bound to location, offline guidance and expiry OK"
+      ]
+    },
+    {
+      "options": [
+        "--desks",
+        "--stations"
+      ],
+      "checks": [
+        "999 peers, designated station without recent signal, search, missing station, cancel OK",
+        "Pi 1 → 2 → 3 unicast and return ACK OK",
+        "One check-in reached the other page, no local echo or remote ACK promotion",
+        "Broadcast chat OK. Old probe receipt after relay loss/restoration did not certify a current connection.",
+        "Directed report and ACK, no echo, separate history, replay and expiry OK",
+        "Rendered QR → local camera decoder → unconnected phone, manual acceptance, pace and stopped camera OK",
+        "QR handoff → 40 m walk → radio moved outside assumed BLE range, no false receipt OK",
+        "GPS area Pi 1 → 2 → 3, consent, movement, ACK bound to location, offline guidance and expiry OK"
+      ]
+    }
+  ],
+  "map_browser": [
+    {
+      "options": [
+        "--fetch=off"
+      ],
+      "checks": [
+        "Two independent phone sessions verified with a local key and nonce, no external requests",
+        "Authenticated local route comparisons from both handsets without GPS or LPWA traffic",
+        "Paired roster lookup, unknown/invalid IDs blocked, no on-air lookup traffic",
+        "Receipt-side byte meter and local cached history without GPS or an LPWA transmission OK",
+        "Offline OSM XML import, rendering of the LPWA point and recovery after a bad file OK",
+        "GPS precision/consent/position change, relay 2 lost → 4 → 3, signed ACK and OSM point OK",
+        "Ledger fault stops drafts, preserves local reads and pins, no new LPWA transmissions OK",
+        "Partition, no false delivery, 15-minute expiry and memory-only map OK"
+      ]
+    },
+    {
+      "options": [
+        "--fetch=invited"
+      ],
+      "checks": [
+        "Two independent phone sessions verified with a local key and nonce, no external requests",
+        "Authenticated local route comparisons from both handsets without GPS or LPWA traffic",
+        "Paired roster lookup, unknown/invalid IDs blocked, no on-air lookup traffic",
+        "Receipt-side byte meter and local cached history without GPS or an LPWA transmission OK",
+        "Offline OSM XML import, rendering of the LPWA point and recovery after a bad file OK",
+        "GPS precision/consent/position change, relay 2 lost → 4 → 3, signed ACK and OSM point OK",
+        "Ledger fault stops drafts, preserves local reads and pins, no new LPWA transmissions OK",
+        "Partition, no false delivery, 15-minute expiry and memory-only map OK"
+      ]
+    },
+    {
+      "options": [
+        "--fetch=priority"
+      ],
+      "checks": [
+        "Two independent phone sessions verified with a local key and nonce, no external requests",
+        "Authenticated local route comparisons from both handsets without GPS or LPWA traffic",
+        "Paired roster lookup, unknown/invalid IDs blocked, no on-air lookup traffic",
+        "Receipt-side byte meter and local cached history without GPS or an LPWA transmission OK",
+        "Offline OSM XML import, rendering of the LPWA point and recovery after a bad file OK",
+        "GPS precision/consent/position change, relay 2 lost → 4 → 3, signed ACK and OSM point OK",
+        "Ledger fault stops drafts, preserves local reads and pins, no new LPWA transmissions OK",
+        "Partition, no false delivery, 15-minute expiry and memory-only map OK"
+      ]
+    },
+    {
+      "options": [
+        "--fetch=invited",
+        "--rejoin"
+      ],
+      "checks": [
+        "Two independent phone sessions verified with a local key and nonce, no external requests",
+        "Authenticated local route comparisons from both handsets without GPS or LPWA traffic",
+        "Paired roster lookup, unknown/invalid IDs blocked, no on-air lookup traffic",
+        "85 s partition, delta-only map pin, no receipt at sender after 180 s OK"
+      ]
+    },
+    {
+      "options": [
+        "--service=dispatch"
+      ],
+      "checks": [
+        "Two independent phone sessions verified with a local key and nonce, no external requests",
+        "Authenticated local route comparisons from both handsets without GPS or LPWA traffic",
+        "Paired roster lookup, unknown/invalid IDs blocked, no on-air lookup traffic",
+        "SF9 copy visible but no false confirmation after the last relay overlaps a desk TX"
+      ]
+    },
+    {
+      "options": [
+        "--service=dispatch_compact"
+      ],
+      "checks": [
+        "Two independent phone sessions verified with a local key and nonce, no external requests",
+        "Authenticated local route comparisons from both handsets without GPS or LPWA traffic",
+        "Paired roster lookup, unknown/invalid IDs blocked, no on-air lookup traffic",
+        "SF9 copy visible but no false confirmation after the last relay overlaps a desk TX"
+      ]
+    },
+    {
+      "options": [
+        "--service=community"
+      ],
+      "checks": [
+        "Two independent phone sessions verified with a local key and nonce, no external requests",
+        "Authenticated local route comparisons from both handsets without GPS or LPWA traffic",
+        "Paired roster lookup, unknown/invalid IDs blocked, no on-air lookup traffic",
+        "Receipt-side byte meter and local cached history without GPS or an LPWA transmission OK",
+        "Offline OSM XML import, rendering of the LPWA point and recovery after a bad file OK",
+        "GPS precision/consent/position change, relay 2 lost → 4 → 3, signed ACK and OSM point OK",
+        "Ledger fault stops drafts, preserves local reads and pins, no new LPWA transmissions OK",
+        "Partition, no false delivery, 15-minute expiry and memory-only map OK"
+      ]
+    },
+    {
+      "options": [
+        "--service=contact"
+      ],
+      "checks": [
+        "Two independent phone sessions verified with a local key and nonce, no external requests",
+        "Authenticated local route comparisons from both handsets without GPS or LPWA traffic",
+        "Paired roster lookup, unknown/invalid IDs blocked, no on-air lookup traffic",
+        "SF9 copy visible but no false confirmation after the last relay overlaps a desk TX"
+      ]
+    },
+    {
+      "options": [
+        "--service=notice"
+      ],
+      "checks": [
+        "Two independent phone sessions verified with a local key and nonce, no external requests",
+        "Authenticated local route comparisons from both handsets without GPS or LPWA traffic",
+        "Paired roster lookup, unknown/invalid IDs blocked, no on-air lookup traffic",
+        "Receipt-side byte meter and local cached history without GPS or an LPWA transmission OK",
+        "Offline OSM XML import, rendering of the LPWA point and recovery after a bad file OK",
+        "GPS precision/consent/position change, relay 2 lost → 4 → 3, signed ACK and OSM point OK",
+        "Ledger fault stops drafts, preserves local reads and pins, no new LPWA transmissions OK",
+        "Partition, no false delivery, 15-minute expiry and memory-only map OK"
+      ]
+    }
+  ]
+}

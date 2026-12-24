@@ -23,7 +23,8 @@ export function ReceiptStatus({ field, now }: { field: Field; now: number }) {
   const r = field.receipt;
   if (!r && !field.error) return null;
   const status = r && r.session === field.radio.session ? field.radio.deliveries[r.key]?.state : undefined;
-  const action = r?.action === "share" ? "エリア共有" : r?.action === "message" ? "全体連絡" :
+  const action = r?.action === "station" ? "局の区画共有" :
+    r?.action === "share" ? "エリア共有" : r?.action === "message" ? "全体連絡" :
     (r?.action === "report" ? "個別報告" : "個別確認") + (r?.to != null ? "　#" + r.to : "");
   const waiting = r && now-r.at > 60_000 && (!status || ["sending","queued","sent"].includes(status));
   return <Notice icon={status === "delivered" ? CheckCircle2 : CircleHelp}
@@ -77,10 +78,10 @@ function StationInbox({ rows, now }: { rows: StationReport[]; now: number }) {
 
 type Props = {
   field: Field; now: number; internet: Internet; condition: Contact; training: boolean;
-  onTest(): void; onChat?: () => void; onStudy?: () => void; showGuide(): void;
+  onTest(): void; onChat?: () => void; onStudy?: () => void; showGuide(): void; showMap(): void;
   checkWeb?: PlatformFeed["checkWeb"]; cache?: PlatformFeed["cache"];
 };
-export function ConnectionPanel({ field, now, internet, condition, training, onTest, onChat, onStudy, showGuide, checkWeb, cache }: Props) {
+export function ConnectionPanel({ field, now, internet, condition, training, onTest, onChat, onStudy, showGuide, showMap, checkWeb, cache }: Props) {
   const { radio: r, peers } = field;
   const { gateway: pi, connection } = r;
   const [confirm, ask] = useState<{ action: Action; value: number | string; session: number; to?: number } | null>(null);
@@ -164,6 +165,11 @@ export function ConnectionPanel({ field, now, internet, condition, training, onT
           <Button label="再確認" icon={RefreshCw} tone="soft" small grow onPress={() => ok(r.requestNodes)} />
           <Button label="切断" tone="outline" small grow onPress={() => ok(r.disconnect)} />
         </View>
+        {pi?.routing==="map"?<View style={s.group}>
+          <Text style={s.title}>LPWA 防災マップ専用局</Text>
+          <Text style={s.caption}>送信ごとに次の1局を指定して中継します。専用カードでこの局を確認すると、投稿を確認・送信できます。</Text>
+          <Button label="防災マップを開く" onPress={showMap}/>
+        </View>:<>
         <ReceiptStatus field={field} now={now} />
         {!confirm && <StationInbox key={r.session} rows={field.inbox} now={now} />}
         {field.sendWait > 0 && <Text style={s.caption}>混雑を抑えるため、あと{field.sendWait}秒で次の送信ができます。</Text>}
@@ -222,12 +228,13 @@ export function ConnectionPanel({ field, now, internet, condition, training, onT
               disabled={busy} onPress={() => ask({ action:"message", value:text, session:r.session })} />)}</View>
           </View>}
         </>}
+        </>}
       </>}
-      {field.chats.length > 0 && <View style={s.group}>
+      {pi?.routing!=="map" && field.chats.length > 0 && <View style={s.group}>
         <Text style={s.eyebrow}>全体連絡の受信・直近10分</Text>
         {field.chats.map((m, i) => <Text key={i} style={s.body}>{ageLabel(m.at, now)}　{m.text}</Text>)}
       </View>}
-      {onChat && <Button label={online ? "アドフォンでチャット" : "地域チャットを開く"} icon={MessageCircle}
+      {pi?.routing!=="map" && onChat && <Button label={online ? "アドフォンでチャット" : "地域チャットを開く"} icon={MessageCircle}
         tone="outline" onPress={onChat} />}
       {cache && <Notice tone={cache === "unavailable" ? "warning" : "muted"}>
         {{file:"ファイル版です。道路と避難先のデータはこのファイルに入っています。",

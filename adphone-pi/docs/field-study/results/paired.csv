@@ -1,0 +1,23 @@
+comparison,trials,mean,lower,upper
+E1 stop M2 minus M1 percentage points,50,96.42545,94.69053,97.99517
+E1 stop M1+ minus M1 percentage points,50,96.53815,94.82299,98.08521
+E1 stop M3 minus M2 percentage points,50,3.57455,2.00478,5.30916
+E2 600s M4 minus M3 within120 percentage points,50,0.0,0.0,0.0
+E2 600s M4 minus M3 within3600 percentage points,50,74.8,70.8,78.6
+E2 600s M4 minus M3 delivered percentage points,50,74.8,70.8,78.6
+E3 M3 2s minus 20s percentage points,50,-23.46444,-23.91556,-23.01556
+R1 on R2 off 6s minus 0s frames,50,-63.88,-82.02,-46.06
+R1 on R2 off 12s minus 0s frames,50,-90.72,-110.22,-71.4
+R1 on R2 off 24s minus 0s frames,50,-104.1,-121.7,-86.46
+60s change contact minus quiet desk180 percentage points,50,-4.0,-10.0,0.0
+60s change contact minus dispatch desk180 percentage points,50,6.0,-4.0,16.0
+60s return45 contact minus quiet desk180 percentage points,50,-6.0,-16.0,4.0
+60s return45 contact minus dispatch desk180 percentage points,50,2.0,-8.0,12.0
+60s return85 contact minus quiet desk180 percentage points,50,-16.0,-28.0,-4.0
+60s return85 contact minus dispatch desk180 percentage points,50,6.0,-8.0,22.0
+240s change contact minus quiet desk180 percentage points,50,16.0,4.0,28.0
+240s change contact minus dispatch desk180 percentage points,50,34.0,20.0,48.0
+240s return45 contact minus quiet desk180 percentage points,50,78.0,66.0,88.0
+240s return45 contact minus dispatch desk180 percentage points,50,78.0,66.0,88.0
+240s return85 contact minus quiet desk180 percentage points,50,36.0,22.0,50.0
+240s return85 contact minus dispatch desk180 percentage points,50,32.0,18.0,46.0

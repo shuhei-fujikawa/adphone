@@ -2,7 +2,9 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -14,6 +16,57 @@ import { ScreenLayout } from "@/components/ScreenLayout";
 import { Design } from "@/constants/Design";
 import { BleDevice, BleState } from "@/lib/ble2";
 import { useBleContext } from "@/contexts/BleContext";
+import { describeStation, stationRequests } from "@/lib/stationHealth";
+
+function StationDetails() {
+  const { piInfo, stationHealth, requestStationHealth } = useBleContext();
+  const [visible, show] = useState(false);
+  const [update, setUpdate] = useState("");
+  const [now, setNow] = useState(Date.now);
+  React.useEffect(() => {
+    if (!visible) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [visible]);
+  if (!stationRequests(piInfo).length) return null;
+  const rows = describeStation(stationHealth, Math.max(now, Date.now()));
+  const refresh = async () => {
+    const ok = await requestStationHealth();
+    setUpdate(ok ? "照会を送信しました。応答を受けると表示が更新されます" :
+                     "更新できません。接続を確認し、5秒以上空けてください");
+  };
+  return (
+    <>
+      <TouchableOpacity accessibilityRole="button" onPress={() => {
+        setUpdate("");
+        setNow(Date.now());
+        show(true);
+      }}>
+        <Text style={styles.linkText}>接続中の局の状態を確認</Text>
+      </TouchableOpacity>
+      <Modal visible={visible} animationType="fade" transparent onRequestClose={() => show(false)}>
+        <View style={styles.dimmer}>
+          <View style={styles.panel}>
+            <ScrollView>
+              <Text style={styles.panelTitle}>局 {piInfo?.addr} の状態</Text>
+              {piInfo?.gnss === 1 && !stationHealth.fix && <Text style={styles.detail}>測位状態は未受信</Text>}
+              {piInfo?.airtime === 1 && !stationHealth.usage && <Text style={styles.detail}>送信時間は未受信</Text>}
+              {rows.map(text => <Text style={styles.detail} key={text}>{text}</Text>)}
+              <Text style={styles.piInfo}>測位は局の情報です。利用者の現在地や宛先への疎通は分かりません。</Text>
+              <TouchableOpacity accessibilityRole="button" onPress={refresh}>
+                <Text style={styles.linkText}>接続先の局に再照会</Text>
+              </TouchableOpacity>
+              {!!update && <Text style={styles.piInfo} accessibilityLiveRegion="polite">{update}</Text>}
+            </ScrollView>
+            <TouchableOpacity accessibilityRole="button" onPress={() => show(false)}>
+              <Text style={styles.linkText}>閉じる</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </>
+  );
+}
 
 // ─── 接続状態バッジ ────────────────────────────────────────────────────────────
 const STATE_CONFIG: Record<BleState, { label: string; color: string }> = {
@@ -210,6 +263,7 @@ export default function AdphoneSettingsScreen() {
               } / グループ鍵: ${piInfo.group ? "あり" : "なし"}`}
             </Text>
           )}
+          {piInfo && <StationDetails key={piInfo.addr} />}
           <TextInput
             style={[styles.input, styles.destInput]}
             value={destText}
@@ -283,6 +337,18 @@ const styles = StyleSheet.create({
     fontSize: Design.fontSize.caption,
     color: Design.colors.textMuted,
     marginBottom: Design.spacing.sm,
+  },
+  dimmer: {
+    flex: 1, padding: 24, justifyContent: "center", backgroundColor: "rgba(0,0,0,0.45)",
+  },
+  panel: {
+    padding: 20, maxHeight: "80%", backgroundColor: Design.colors.surface, borderRadius: Design.radius.lg,
+  },
+  panelTitle: {
+    color: Design.colors.text, fontSize: 20, fontWeight: "700", marginBottom: 16,
+  },
+  detail: {
+    color: Design.colors.text, fontSize: Design.fontSize.body, marginBottom: 10,
   },
   errorText: {
     fontSize: Design.fontSize.caption,

@@ -15,6 +15,7 @@ import { AppState, PermissionsAndroid, Platform } from "react-native";
 import { isAddr } from "@/recovery/contact";
 import { addReport, decodeReport, type StationReport } from "@/recovery/report";
 import { NodeDirectory, stationIds, type MeshNode } from "./nodeDirectory";
+import { stationRequests, stationUpdate, type StationHealth } from "./stationHealth";
 export type { MeshNode } from "./nodeDirectory";
 import { BleManager, type Subscription } from "react-native-ble-plx";
 import {
@@ -68,7 +69,10 @@ export type PiInfo = {
   fingerprint?: string;
   last_seq?: number;
   node_pages?: number;
+  area_hops?: number;
   contact_stations?: number[];
+  gnss?: number;
+  airtime?: number;
 };
 
 export type ReceivedMessage = {
@@ -96,6 +100,7 @@ type Snapshot = {
   receivedMessages: string[];
   deliveryStatus: Record<string, DeliveryInfo>;
   piInfo: PiInfo | null;
+  stationHealth: StationHealth;
   nodes: MeshNode[];
   nodesAt: number;
   nodeTotal: number;
@@ -133,6 +138,7 @@ class AdrenBleClient {
     receivedMessages: [],
     deliveryStatus: {},
     piInfo: null,
+    stationHealth: {},
     nodes: [],
     nodesAt: 0,
     nodeTotal: 0,
@@ -328,7 +334,7 @@ class AdrenBleClient {
         this.directory.reset();
         this.subs.forEach((s) => s.remove());
         const session = this.snap.session + 1;
-        this.set({ session, nodes: [], nodesAt: 0, nodeTotal: 0, stationInbox: [], metaAt: 0, piInfo: null, connectedCount: 1 });
+        this.set({ session, nodes: [], nodesAt: 0, nodeTotal: 0, stationInbox: [], metaAt: 0, piInfo: null, stationHealth: {}, connectedCount: 1 });
         this.subs = [
           manager.monitorCharacteristicForDevice(deviceId, SERVICE_UUID, RX_CHAR_UUID, (err, c) => {
             if (err || !c?.value || this.snap.session !== session) return;
@@ -391,7 +397,7 @@ class AdrenBleClient {
     this.subs = [];
     this.deviceId = null;
     this.directory.reset();
-    this.set({ bleState: "disconnected", connectedCount: 0, piInfo: null, metaAt: 0,
+    this.set({ bleState: "disconnected", connectedCount: 0, piInfo: null, stationHealth: {}, metaAt: 0,
       nodes: [], nodesAt: 0, nodeTotal: 0, stationInbox: [], session: this.snap.session + 1 });
     this.notifyConnection();
   }
@@ -422,6 +428,7 @@ class AdrenBleClient {
    * テキストを送る。戻り値は配送状態（deliveryStatus）を引くキー。未接続なら null。
    */
   sendText = async (text: string, opts: SendOptions = {}): Promise<string | null> => {
+    if (this.snap.piInfo?.routing === "map" || text.startsWith("ADMX1|")) return null;
     if (!this.deviceId || this.snap.bleState !== "connected") return null;
     let msgId = 0;
     while (msgId === 0 || this.tracked.has(msgId)) msgId = Math.floor(Math.random() * 0xffffffff);
@@ -441,6 +448,25 @@ class AdrenBleClient {
       this.setStatus(key, { state: "failed" });
     }
     return key;
+  };
+
+  private lastHealthRequest = { session: -1, at: 0 };
+
+  requestStationHealth = async (): Promise<boolean> => {
+    const { session, piInfo } = this.snap;
+    const now = Date.now(), frames = stationRequests(piInfo);
+    if (!this.deviceId || !frames.length || (session === this.lastHealthRequest.session &&
+        now >= this.lastHealthRequest.at && now-this.lastHealthRequest.at < 5000)) return false;
+    this.lastHealthRequest = { session, at: now };
+    try {
+      for (const frame of frames) {
+        if (this.snap.session !== session || this.snap.piInfo !== piInfo) return false;
+        await this.writeFrame(frame);
+      }
+      return this.snap.session === session;
+    } catch {
+      return false;
+    }
   };
 
   requestNodes = async () => {
@@ -468,7 +494,14 @@ class AdrenBleClient {
     const frame = decodeFrame(got.frame);
     if (!frame) return;
     switch (frame.kind) {
+      case Kind.GNSS:
+      case Kind.AIRTIME: {
+        const update = stationUpdate(this.snap.piInfo, frame);
+        if (update) this.set({ stationHealth: { ...this.snap.stationHealth, ...update } });
+        break;
+      }
       case Kind.MSG:
+        if (this.snap.piInfo?.routing === "map" || utf8Decode(frame.payload).startsWith("ADMX1|")) break;
         this.onMessage(frame);
         break;
       case Kind.STATUS: {
@@ -487,7 +520,8 @@ class AdrenBleClient {
           this.lastSeq[this.deviceId] = 0;
           this.saveLastSeq();
         }
-        this.set({ piInfo: { ...info, contact_stations: stationIds(info.contact_stations, info.addr) } });
+        this.set({ piInfo: { ...info, contact_stations: stationIds(info.contact_stations, info.addr) },
+                   stationHealth: {} });
         break;
       }
       case Kind.NODE_PAGE:
@@ -502,7 +536,11 @@ class AdrenBleClient {
 
   private onMessage(frame: Frame) {
     const dev = this.deviceId;
-    if (dev) {
+    const text = utf8Decode(frame.payload);
+    // A volatile area replay has no inbox position and must not move its cursor.
+    const area = frame.dest === BROADCAST && text.startsWith("ADST|");
+    if (frame.msgId === 0 && !area) return;
+    if (dev && frame.msgId !== 0) {
       if (frame.msgId <= (this.lastSeq[dev] ?? 0)) return; // 受け取り済み
       this.lastSeq[dev] = frame.msgId;
       this.saveLastSeq();
@@ -511,16 +549,17 @@ class AdrenBleClient {
       seq: frame.msgId,
       src: frame.src,
       dest: frame.dest,
-      text: utf8Decode(frame.payload),
+      text,
     };
     // Keep map check-ins, probes and addressed reports out of the general history.
+    if (msg.text.startsWith("ADST|") && (!area || !this.snap.piInfo || this.snap.piInfo.addr === msg.src)) return;
     if (msg.text.startsWith("ADPR|")) {
       const now = Date.now(), pi = this.snap.piInfo;
       const row = pi && decodeReport(msg.text, frame, pi.addr, now);
       if (row) this.set({ stationInbox: addReport(this.snap.stationInbox, row, now) });
       return;
     }
-    if (!msg.text.startsWith("ADZN|") && !msg.text.startsWith("ADCK|")) {
+    if (!msg.text.startsWith("ADZN|") && !msg.text.startsWith("ADCK|") && !msg.text.startsWith("ADST|")) {
       this.set({ receivedMessages: [msg.text, ...this.snap.receivedMessages].slice(0, MAX_MESSAGES) });
     }
     this.messageListeners.forEach((l) => l(msg));
@@ -571,5 +610,6 @@ export function useBle() {
     disconnect: client.disconnect,
     sendText: client.sendText,
     requestNodes: client.requestNodes,
+    requestStationHealth: client.requestStationHealth,
   };
 }

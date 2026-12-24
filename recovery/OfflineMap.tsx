@@ -5,7 +5,9 @@ import { Crosshair, Flag, Layers, LocateFixed, Maximize2, Minus, Plus, Users } f
 import { distance, METRES, scaleX, shift, valid, type Fix, type Point } from "./geo";
 import { type Zone } from "./contact";
 import { type Block, type Route, type Site } from "./route";
-import { DangerLayer, StreetLayer, viewport, ZoneLayer, type Frame } from "./MapDrawing";
+import { DangerLayer, StreetLayer, viewport, ZoneLayer, StationLayer, IncidentLayer, type Frame } from "./MapDrawing";
+import {ISSUES,mapKey,type Incident} from "./incident";
+import type { StationHint } from "./stationRoute";
 import { Button, C, CircleButton, s } from "./ui";
 
 export const NAGO = { lat: 26.592, lng: 127.98 };
@@ -16,6 +18,11 @@ type Props = {
   zones: Zone[]; blocks: Block[]; picking: Picking; expanded: boolean; compact: boolean;
   pick(p: Point): void; cancel(): void; onExpand(): void; onSelect(p: Site): void;
   onZone(z: Zone): void; onSource(): void; jump: Point | null;
+  hint: StationHint | null;
+  incidents?: Incident[];
+  onIncident?(point:Incident):void;
+  focused?: string;
+  atlas?: import("./localAtlas").Atlas|null;
 };
 
 function fit(origin: Point, route: Route | null, width: number, height: number) {
@@ -39,7 +46,7 @@ const pinch = (e: GestureResponderEvent) => {
 function bounded(ppm: number) { return Math.max(0.085, Math.min(5, ppm)); }
 
 export function OfflineMap({ fix, ready, route, sites, zones, blocks, picking, pick, cancel, expanded,
-  onExpand, onSelect, onSource, compact, onZone, jump }: Props) {
+  onExpand, onSelect, onSource, compact, onZone, jump, hint, incidents, onIncident, focused, atlas }: Props) {
   const [size, measure] = useState({ width: 350, height: 310 });
   const [custom, move] = useState<{ origin: Point; ppm: number } | null>(null);
   const routeName = route?.site.name;
@@ -56,6 +63,7 @@ export function OfflineMap({ fix, ready, route, sites, zones, blocks, picking, p
   const frame = useMemo<Frame>(() => ({ origin: { lat: origin.lat, lng: origin.lng }, width, height, ppm }),
     [origin.lat, origin.lng, width, height, ppm]);
   const { x, y, toPoint } = viewport(frame);
+  const activePoint=focused && incidents?.find(p=>mapKey(p)===focused);
   const inside = (p: Point, pad = 0) => x(p.lng) > pad && x(p.lng) < width - pad && y(p.lat) > pad && y(p.lat) < height - pad;
   const visible = sites.filter(p => inside(p, 14) && x(p.lng)<width-54 && y(p.lat)>54 && y(p.lat)<height-40 &&
     p !== route?.site && (!route || distance(p, route.site)*ppm > 45));
@@ -68,6 +76,8 @@ export function OfflineMap({ fix, ready, route, sites, zones, blocks, picking, p
       const point = toPoint(a,b);
       if (!valid(point)) return;
       if (picking) { move({ origin: point, ppm }); return; }
+      const hit=incidents?.find(p=>Math.hypot(x(p.lng)-a,y(p.lat)-22-b)<20);
+      if (hit && onIncident) { onIncident(hit);return; }
       const site = visible.find(s => distance(point, s) * ppm < 22);
       if (site) { onSelect(site); return; }
       if (signals) {
@@ -109,8 +119,9 @@ export function OfflineMap({ fix, ready, route, sites, zones, blocks, picking, p
       accessibilityLabel="オフライン地図。北が上です。通信記録と避難先は一覧でも確認できます。">
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Svg width={width} height={height} viewBox={"0 0 " + width + " " + height}>
-          <StreetLayer frame={frame} />
+          <StreetLayer frame={frame} atlas={atlas} />
           {signals && <ZoneLayer frame={frame} zones={zones} />}
+          {signals && hint && !picking && <StationLayer frame={frame} hint={hint} />}
           <DangerLayer frame={frame} blocks={blocks} />
           {path && <G>
             <Path d={path} fill="none" stroke="white" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
@@ -129,6 +140,7 @@ export function OfflineMap({ fix, ready, route, sites, zones, blocks, picking, p
               fill={C.blue} fillOpacity={0.14} stroke={C.blue} strokeOpacity={0.33} strokeWidth={1} />}
             <Circle cx={x(fix.lng)} cy={y(fix.lat)} r={10} fill={ready ? C.blue : "#64747C"} stroke="white" strokeWidth={3.5} />
           </G>}
+          {!!incidents?.length && !picking && <IncidentLayer frame={frame} incidents={incidents}/>}
         </Svg>
         {selected && inside(selected) && !picking && <>
           <View style={[styles.siteIcon, { left: x(selected.lng)-17, top: y(selected.lat)-(nearEnd ? 43 : 17) }]}>
@@ -154,7 +166,8 @@ export function OfflineMap({ fix, ready, route, sites, zones, blocks, picking, p
       </View> : <View style={styles.north} pointerEvents="none">
         <Svg width={13} height={16}><Path d="M6.5 0L13 16L6.5 12L0 16Z" fill={C.ink} /></Svg>
         <Text style={[s.label,{color:C.ink}]}>北</Text>
-        {!fix && !custom && <Text style={[s.label,{color:C.muted}]}>・名護市の地図</Text>}
+        {atlas?<Text style={[s.label,{color:C.muted}]}>・追加地図</Text>:
+          !fix && !custom && <Text style={[s.label,{color:C.muted}]}>・名護市の地図</Text>}
       </View>}
       <View style={[s.row, {gap:6}]}>
         <CircleButton icon={Layers} label={signals ? "通信記録を隠す" : "通信記録を表示"} active={signals}
@@ -162,6 +175,13 @@ export function OfflineMap({ fix, ready, route, sites, zones, blocks, picking, p
         {compact && !picking && <CircleButton icon={Maximize2} label={expanded ? "地図を戻す" : "地図を拡大"} active={expanded} onPress={onExpand} />}
       </View>
     </View>
+    {!picking && activePoint && inside(activePoint,10) && height>=229 && <View pointerEvents="none"
+      style={{position:"absolute",bottom:32,left:10,maxWidth:width-82,borderRadius:12,borderColor:C.line,borderWidth:1,
+        borderLeftWidth:5,borderLeftColor:ISSUES[activePoint.kind-1].color,backgroundColor:"#ffffff",paddingVertical:7,paddingHorizontal:10}}>
+      <Text style={[s.title,{color:ISSUES[activePoint.kind-1].color}]}>{activePoint.drill?"訓練　":""}
+        {ISSUES[activePoint.kind-1].name}　#{activePoint.src}</Text>
+      <Text style={s.caption}>{new Date(activePoint.at).toLocaleTimeString("ja-JP")} の投稿・未確認</Text>
+    </View>}
     {!picking && height < 229 && <View style={{position:"absolute",left:10,bottom:32}}>
       <CircleButton icon={LocateFixed} label="現在地とルートを表示" onPress={() => move(null)} />
     </View>}

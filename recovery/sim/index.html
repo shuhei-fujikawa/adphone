@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>アドフォン｜避難と通信のシミュレーション</title>
+<meta name="description" content="架空の街で、スマホのGPSから共有したアドフォンの観測区画を表示し、避難経路上で通信を試す訓練です。実際の位置情報は使いません。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23095b59' rx='12'/%3E%3Cpath d='M10 34L22 12L38 32Z' stroke='white' stroke-width='3' fill='none'/%3E%3Cg fill='white'%3E%3Ccircle cx='10' cy='34' r='5'/%3E%3Ccircle cx='22' cy='12' r='5'/%3E%3Ccircle cx='38' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="defs"><defs>
+<symbol id="tower" viewBox="0 0 24 24"><circle cx="12" cy="9" r="1.4"/><path d="M8.3 5.2a5.2 5.2 0 0 0 0 7.6m7.4 0a5.2 5.2 0 0 0 0-7.6M5.3 2.6a9.3 9.3 0 0 0 0 12.8m13.4 0a9.3 9.3 0 0 0 0-12.8M7.5 22 12 10l4.5 12m-7-4h5"/></symbol>
+<symbol id="walk" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m4 14 2-5 6-1 3 5 5 1m-8-6-2 7 4 2 2 5M5 22l3-3 2-4"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+<symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
+<symbol id="stopIcon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h10a2 2 0 0 1 2 2v1"/></symbol>
+</defs></svg>
+<header>
+  <div class="head-inner">
+    <div class="brand"><svg viewBox="0 0 48 48" width="35" height="35" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 33 22 12 39 31 9 33"/><g fill="currentColor"><circle cx="9" cy="33" r="5"/><circle cx="22" cy="12" r="5"/><circle cx="39" cy="31" r="5"/></g></svg>ADPHONE</div>
+    <span class="trial">仮想訓練</span>
+    <a href="../" id="parent">広域通信の実験</a>
+  </div>
+</header>
+<main>
+  <noscript>操作にはJavaScriptが必要です。</noscript>
+  <div class="intro"><div><h1>避難と通信のシミュレーション</h1>
+    <p><span class="lead">架空の街で、避難先へ向かう途中に局を探します。</span>実際のGPSや無線は使いません。</p></div>
+    <button id="sendDemo" class="link"><svg class="icon"><use href="#phone"/></svg>位置共有を試す</button>
+  </div>
+  <div class="board">
+    <section class="chart" aria-label="訓練の地図">
+      <div class="map-top">
+        <label class="choice"><span>状況</span><span class="select-wrap"><select id="scene" aria-label="訓練の状況"></select></span></label>
+        <label class="toggle"><input type="checkbox" id="truth" /><span>局の位置を表示</span></label>
+      </div>
+      <svg id="map" viewBox="0 0 440 310" role="img" aria-label="紫の区画と青の避難経路を示す架空の街の地図">
+        <!--STREETS-->
+        <g id="closure"></g><g id="cells"></g><g id="path"></g><g id="reveal"></g>
+        <g id="destination">
+          <circle cx="364" cy="58" r="13" fill="#086149" stroke="white" stroke-width="3"/>
+          <path d="M360 64v-13h9l-2 3 2 3h-9" fill="white" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+          <rect x="305" y="13" width="117" height="26" rx="7" fill="#075344"/>
+          <text x="363.5" y="31" fill="white" text-anchor="middle" font-size="15" font-weight="700">高台の広場</text>
+        </g>
+        <g id="walker">
+          <circle r="21" fill="#1c5aca" fill-opacity=".14"/><circle r="11.5" fill="#144aa7" stroke="white" stroke-width="3"/>
+          <path d="M-5 5 0-6 5 5 0 2.3Z" fill="white" stroke="white" stroke-width="1" stroke-linejoin="round"/>
+        </g>
+        <g id="startText"><rect x="13" y="273" width="70" height="25" rx="6" fill="#17396e"/><text x="48" y="290.5" fill="white" text-anchor="middle" font-weight="700" font-size="14">現在地</text></g>
+      </svg>
+      <div class="legend"><span><i class="road"></i>避難経路</span><span><i class="cell"></i>観測区画</span><span><i class="dot"></i>現在地</span><span id="answer" hidden><i class="pin"></i>仮想局</span></div>
+    </section>
+    <section class="controls" aria-label="歩行と通信の操作">
+      <div class="target"><span>高台の広場まで</span><b id="rest"></b></div>
+      <div class="cue" id="cue" data-state="hint" role="status">
+        <svg class="icon"><use href="#tower"/></svg>
+        <div><h2 id="headline"></h2><p id="explain"></p></div>
+      </div>
+      <div class="buttons">
+        <button type="button" id="step" class="primary"><svg class="icon"><use href="#walk"/></svg><span>50 m 進む</span></button>
+        <button type="button" id="probe" class="secondary"><svg class="icon"><use href="#tower"/></svg>通信を試す</button>
+      </div>
+      <div class="time">
+        <div class="readouts"><span><b id="walked"></b> 歩行</span><span id="elapsed"></span></div>
+        <div class="transport">
+          <button id="play" class="square" aria-label="歩行を再生"><svg class="icon"><use id="playMark" href="#playIcon"/></svg></button>
+          <input id="timeline" type="range" aria-label="歩いた距離" min="0" max="419" step="1" value="0">
+          <button id="restart" class="square" aria-label="最初に戻る"><svg class="icon"><use href="#reset"/></svg></button>
+        </div>
+      </div>
+      <fieldset><legend>歩く速さ</legend>
+        <div class="pace"><button id="normal" aria-pressed="true">通常</button><button id="slow" aria-pressed="false">ゆっくり</button></div>
+      </fieldset>
+      <p class="note" id="note"></p>
+    </section>
+  </div>
+  <section class="below">
+    <div class="record">
+      <div class="heading"><h2>受け取った記録</h2><span id="count"></span></div>
+      <div id="records"></div>
+      <p>紫はスマホと局が接続したときの約100 m四方の区画です。移動や誤差があり、今の接続を保証しません。</p>
+    </div>
+    <div class="about">
+      <details><summary>操作のヒント</summary><p>「共有あり」で50 mずつ3回進み、「通信を試す」を押します。「局が移動」や「中継が途絶」に切り替えて、同じ場所で試してみてください。</p>
+        <p>「局の位置を表示」で仮想局の位置と半径25 mの範囲を確認できます。つながりやすさの実測値ではありません。</p></details>
+      <details><summary>何を計算している？</summary>
+        <p>スマホの測位を模擬し、区画への変換・時刻・経路との重なりをアプリと同じ処理で計算します。観測は仮に0秒と120秒に局17、180秒と300秒に局21でそれぞれ別の人が共有した設定です。QRの例は最初の1件だけです。</p>
+        <p>歩速は毎秒1 mまたは0.6 m。局の位置は避難先や道の決定に使いません。届いた記録は4分未満でも、到着までに古くなる場合は案内から外します。</p>
+        <p>25 m以内ならBluetoothでつながると仮定します。その先は、仮想の3局で試した個別通信の結果を再生します。遮蔽や実際の電波状況は再現していません。</p>
+      </details>
+      <button id="copyLink" class="link"><svg class="icon"><use href="#copy"/></svg>この条件のURLをコピー</button>
+      <p role="status" id="copyResult"></p><input type="text" readonly aria-label="訓練のURL" id="url" hidden>
+    </div>
+  </section>
+  <footer>訓練専用です。実際の避難では自治体・現場の指示を優先し、通信のために迂回したり避難を遅らせたりしないでください。</footer>
+</main>
+<dialog aria-labelledby="dialogTitle" id="sender">
+  <div class="modal">
+    <span class="trial">別のスマホの操作を体験</span>
+    <h2 id="dialogTitle">接続している局の区画を共有</h2>
+    <p>出発時に局17の近くにいる人を想定します。この訓練では端末の権限を求めず、データを送信しません。</p>
+    <div class="preview"><span>Bluetooth</span><b>局17 と接続</b><span>スマホのGPS</span><b id="precision">未取得</b><span>共有する範囲</span><b id="size">未確定</b></div>
+    <button id="measure" class="primary">仮のGPSで測位</button>
+    <div id="confirm" hidden><p>区画・時刻・局番号・他局の応答の有無を1回共有する想定です。受け取る側は位置を推測できます。</p>
+      <div class="actions"><button id="group" class="primary">グループで共有</button><button id="qr" class="secondary">QRで手渡す</button></div>
+      <p>選ぶと、受け取る側の訓練を最初から始めます。</p></div>
+    <button id="cancel" class="link">閉じる</button>
+  </div>
+</dialog>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

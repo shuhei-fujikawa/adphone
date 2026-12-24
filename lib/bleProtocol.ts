@@ -38,6 +38,10 @@ export const Kind = {
   INFO: 0x04,
   NODES_REQ: 0x05,
   NODES: 0x06,
+  GNSS_REQ: 0x0e,
+  GNSS: 0x0f,
+  AIRTIME_REQ: 0x10,
+  AIRTIME: 0x11,
   NODE_PAGE: 0x12,
 } as const;
 export type KindValue = (typeof Kind)[keyof typeof Kind];

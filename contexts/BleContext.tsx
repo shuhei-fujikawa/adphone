@@ -32,6 +32,8 @@ type BleContextValue = {
   deliveryStatus: Record<string, DeliveryInfo>;
   /** つないでいる Pi の情報（未接続なら null） */
   piInfo: PiInfo | null;
+  stationHealth: import("@/lib/stationHealth").StationHealth;
+  requestStationHealth: () => Promise<boolean>;
   /** メッシュのノード一覧（requestNodes で更新） */
   nodes: MeshNode[];
   startScan: () => Promise<void>;

@@ -1,0 +1,120 @@
+[E220-900JP]
+# コメントは必ず独立した行に書くこと（値の後ろに書くと lpwa.sh と E220 の設定ツールが値として読んでしまう）
+# ノードごとに個別の値を設定すること (0〜65534)
+own_address=0
+target_address=65535
+baud_rate=9600
+bw=125
+sf=7
+subpacket_size=200
+rssi_ambient_noise_flag=0
+transmitting_power=13
+own_channel=0
+rssi_byte_flag=1
+transmission_method_type=2
+wor_cycle=3000
+encryption_key=0
+# 定期 ANNOUNCE の間隔（秒）
+announce_interval_sec=900
+# [v2] 中継回数の上限（3 = 最大4区間。通常は最大10、閉域の拡張試験は個別に限り20）。
+#      8 以上は、すべてのノードを 2026-11-27 以降の版にしてから（古い版は中継せずに捨てる）
+hop_limit=3
+# [v2] CLIENT / ROUTER（見通しのよい固定局。必ず早く中継）/ CLIENT_MUTE（中継しない）
+role=CLIENT
+# [v2] ANNOUNCE で名乗る名前（UTF-8 で 16 バイトまで。例: 避難所A）
+node_name=
+# [v2] 鍵ファイルと NodeDB の置き場所（空なら setting.ini と同じ場所の state/）
+state_dir=
+# [v2] routed（ACK・経路学習。到達率と配送確認を優先）/ flood（管理型フラッディングのみ。送信数を優先）
+routing=routed
+# 防災マップ専用機のみ routing=map に変更。手順は docs/lpwa-map.md。
+# 検証済みの名簿と管理者から別に受け取ったハッシュが必要。秘密鍵はここに書かない。
+map_roster_sha256=
+# on にすると config_cui.py --apply で受信用モニターを設定する。局番号は一意のまま。
+map_listen=off
+map_interval_sec=240
+# 通常 standard。全局 map_listen=on の比較試験では全局を同じ方式にする。
+# distances は受付までの残り回数、compact は受付256局までの短縮形式、alternates は候補経路を追加。
+map_paths=standard
+# 直近60秒で1局が無線側に渡せる推定バイト数。時間制限も同時に適用。
+map_bytes_per_minute=4096
+# on は未受信の最初の1件を短い要求で取り寄せる比較用。map_listen=on が必要。
+# balanced は短い要求を使いながら、同じ情報が周囲にあると定期送信を最大2回見送る。
+# invited は署名付きの通知が自局宛てなら最初の取得を早める。周囲の局は間隔をずらす。
+# priority は指定先への中継と初回取得のため、追加の取得を抑える比較用。map_paths=compact が必要。
+# dense は登録受付5局以上を直接観測したとき、一般局の定期送信を休んで短い要求を使う。
+map_quick_fetch=off
+# 防災マップ試験専用。dispatch は個別報告・受領確認を優先。
+# community はさらに未受信局の最初の1件の取得を優先する。
+# contact は未確認の投稿に経路がない場合に限り、1局ずつ経路を照会する。
+# notice は地図が1件だけのとき、最大2回の個別の取得案内を試みる。
+# carry は宛先を保ったまま、経路不明時の直接送信を1回だけ近隣受付経由に変更する。
+# recall は登録受付のみ、map_accounting=durable 必須。再起動後に差分を最大4回要求。
+# 追加の6方式とも map_listen=on, map_quick_fetch=off と併用する。
+# map_paths は standard。dispatch では distances, compact の全局同一設定も試験できる。
+map_service=standard
+# 最少中継数で並ぶ受付候補を、最初の区間の受信強度と鮮度で並べる。送信先は本人が選択する。
+map_offer_signal=off
+# durable は送信枠の使用量だけを再起動後に継承。事前に専用の台帳が必要。
+map_accounting=volatile
+# [v2] 1 時間の送信時間の上限（秒）。仮の値: E220-900JP の設定と ARIB の区分を確認して決めること
+airtime_budget_sec=360
+# [v2] legacy は従来の中継制限。priority は全送信を予算内に制限し、制御用の枠を残す
+airtime_cap_mode=legacy
+# [v2] on: 送り直しでも同じメッセージと分かる ID を付けて送り、受け取った側で重複を捨てる（既定 off）。
+#      すべてのノードを同じ版に更新してから on にすること（古い版は ID を本文として表示してしまう）
+msg_dedup=off
+# [v2] on: 届かなかったメッセージの宛先の電波を聞いたら、送り直しを 0〜30 秒後に前倒しする（既定 off）
+resend_on_recovery=off
+# routed の送信箱から再送・再起動時に取り出す間隔。0 は従来どおり、試験用は 1〜60 秒。
+# 新規投稿、無線経路上での再試行や ACK の送信には適用しない。
+outbox_spacing_sec=0
+# [実験] 全体あての中継を局別のスロットに分け、再送時刻を分散する
+relay_slotting=off
+# [実験] role=ROUTER・relay_slotting=on のとき 0〜2 を局ごとに分ける。空欄は自動
+#        指定した固定局は全体あてに加え ANNOUNCE の中継にも割当を使う
+fixed_relay_slot=
+# [実験] routed の個別あてで ACK に実際の経路と受信品質を載せ、不要な区間再送を止める
+route_feedback=off
+# [実験] routed で初回の再送だけを遅らせる秒数（0〜30）。同じ中継局を使う局ごとに分ける
+retry_offset_sec=0
+# [実験] routed・route_feedback=on・resend_on_recovery=on の時、途中の局の復帰でも再送を前倒し
+relay_recovery=off
+# [実験] 持ち歩く局同士（routing=routed）。on で relay_slotting と route_feedback も有効
+#        paced は CLIENT のみ。上に加えて混雑したときに一部の中継を控える
+#        municipal は市街地の個別通信試験用。CLIENT、airtime_cap_mode=priority で使う
+#        評価例は hop_limit=7。定期通知を隣接局に絞る。全局の公開情報をあらかじめ照合すること
+mobile_routing=off
+# [閉じた試験網のみ] municipal で全局が対応する場合、個別通信に限り hop_limit=11〜20 を許可
+#        旧版・off の局は拡張形式を中継しない。全体連絡・鍵交換は最大10回。通常は変更不要
+extended_unicast=off
+# [比較試験] municipal で、混雑に応じて受領通知を補うか、送信時刻をずらす
+adaptive_receipts=off
+# [閉じた試験網のみ] municipal の全局が対応するとき、個別探索を聞いた局が受領通知を中継
+return_receipts=off
+# [担当窓口だけの試験] 通常の近隣向け局通知を、中継できる局通知に置き換える
+# 0で無効。municipal で60〜3600秒。全局に指定しない。位置や開設状況の通知ではない
+station_announce_sec=0
+# 地区の担当局だけで、周期的な通知を近くに制限。例は2回。0では通常の中継上限を使用
+station_announce_hops=0
+# [分断試験] 1パケットに収まる個別通信の再探索を数分に分ける。送信時刻に注意
+delayed_retries=off
+# [BLE] 表示を優先する連絡先の局番号。事前に照合した本部などをカンマ区切りで最大16件、空欄で無効
+contact_stations=
+# [実験] mobile_routing が on / paced / municipal・CLIENT のみ。短い全体連絡を RAM に最長 6 分、8 通まで保持し、
+#        別の既知局から直接の ANNOUNCE を受けたら一度だけ中継。全局を更新した試験網で使う
+#        checkin なら直接届いて検証できた全体短文でも合流を検出する
+group_carry=off
+# 32バイトのAES-256グループ鍵を64桁hexで指定: python3 -c "import os;print(os.urandom(32).hex())"
+group_key_hex=
+group_key_id=0
+packet_gap_sec=0.2
+transport_frame_enabled=1
+transport_legacy_fallback=0
+
+[GNSS]
+# ノードの GNSS（L76K）。port が空なら使わない（mesh/gnss.py）
+# Pi 4 は /boot/firmware/config.txt に dtoverlay=uart5 を足し、GPIO12(TX)/GPIO13(RX) につなぐ
+# デバイス名（/dev/ttyAMA5 など）は OS 版で変わるので ls /dev/ttyAMA* で確認すること
+port=
+baud=9600

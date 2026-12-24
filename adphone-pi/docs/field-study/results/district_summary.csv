@@ -1,0 +1,7 @@
+case,mode,trials,possible,posts,targeted,max_for_one,desk180_none,desk180_max,desk180_gain,desk180_loss,desk180_both,desk180_neither,desk180_switched_gain,desk180_switched_loss,ack180_none,ack180_max,ack180_gain,ack180_loss,ack180_both,ack180_neither,ack180_switched_gain,ack180_switched_loss
+wards10000,quiet,3,1875,3000,1531,7,239,7,79,284,1978,659,0,0,389,6,130,519,1543,808,0,0
+wards10000,dispatch,3,1875,3000,1531,7,171,7,0,0,2262,738,0,0,241,5,0,0,2062,938,0,0
+wards10000,dispatch_choice,3,1875,3000,1521,7,52,7,613,123,2139,125,521,23,119,7,643,232,1830,295,449,27
+town10000,quiet,3,1875,3000,1531,7,1522,1,0,4,9,2987,0,0,1526,1,1,5,4,2990,0,0
+town10000,dispatch,3,1875,3000,1531,7,1518,1,0,0,13,2987,0,0,1522,1,0,0,9,2991,0,0
+town10000,dispatch_choice,3,1875,3000,1485,7,276,6,2001,2,11,986,1999,1,382,6,1699,1,8,1292,1699,0

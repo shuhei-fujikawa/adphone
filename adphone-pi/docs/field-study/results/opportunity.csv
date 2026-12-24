@@ -1,0 +1,10 @@
+case,walkers,posts,seeds,initial,any_probe,some_desk
+city1000,city,60,3,54,55,34
+city1000,local,240,3,240,240,151
+free1000,city,300,3,280,291,269
+town10000,city,3000,3,489,563,2767
+town4096,city,1200,3,458,526,1105
+wards10000,city,608,3,82,89,603
+wards10000,local,2392,3,2392,2392,2375
+wards4096,city,236,3,83,95,234
+wards4096,local,964,3,964,964,963

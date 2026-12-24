@@ -32,7 +32,7 @@ const bytes = ({ target: { value: v } }: Value) => new Uint8Array(v.buffer, v.by
 export function createBrowserRadio(getBluetooth: () => Bluetooth | undefined = () =>
   (navigator as Navigator & { bluetooth?: Bluetooth }).bluetooth) {
   const listeners = new Set<() => void>();
-  const handlers = new Set<(text: string) => void>();
+  const handlers = new Set<(text: string, source: number) => void>();
   const keys = new Map<number, string>();
   const directory = new NodeDirectory();
   let release = () => {};
@@ -54,9 +54,18 @@ export function createBrowserRadio(getBluetooth: () => Bluetooth | undefined = (
     },
     send: async (text, key, dest = BROADCAST) => {
       if (!state.gateway || state.connection !== "connected" || !tx) return null;
+      if (state.gateway.routing === "map" && (dest !== state.gateway.addr || !/^ADMX1\|[a-f0-9]{56,378}$/.test(text))) return null;
+      if (state.gateway.routing !== "map" && text.startsWith("ADMX1|")) return null;
       const session = state.session;
       let id: number;
       do { id = crypto.getRandomValues(new Uint32Array(1))[0]; } while (!id || keys.has(id));
+      if (state.gateway.routing === "map") {
+        // STATUS frames on the old protocol have no proof of delivery.
+        // Use the authenticated map messages even for a local refusal.
+        try { await write(Kind.MSG, id, dest, utf8Encode(text)); }
+        catch { return null; }
+        return session === state.session ? key : null;
+      }
       if (keys.size >= 50) {
         const oldest = keys.entries().next().value!;
         const remaining = { ...state.deliveries };
@@ -86,7 +95,7 @@ export function createBrowserRadio(getBluetooth: () => Bluetooth | undefined = (
     directory.reset();
     serial = Promise.resolve();
     set({ connection: "disconnected", session: state.session + 1, fault, clients: null,
-      sampledAt: 0, gateway: null, nodes: [], nodeTotal: 0, stationInbox: [], deliveries: {} });
+      sampledAt: 0, gateway: null, nodes: [], nodeTotal: 0, stationInbox: [], deliveries: {}, mapFrames: [] });
     clean();
   }
   function write(kind: number, msgId = 0, dest = BROADCAST, payload: Uint8Array = new Uint8Array()) {
@@ -107,13 +116,22 @@ export function createBrowserRadio(getBluetooth: () => Bluetooth | undefined = (
     if (!f) return;
     if (f.kind === Kind.MSG && f.payload.length <= 512) {
       const text = utf8Decode(f.payload);
-      if (f.dest === BROADCAST) handlers.forEach(fn => fn(text));
+      if (state.gateway?.routing === "map") {
+        if (!f.msgId && f.src === state.gateway.addr && f.dest === f.src && /^ADMX1\|[a-f0-9]{56,378}$/.test(text))
+          set({mapFrames:[...(state.mapFrames ?? []).slice(-95), text]});
+        return;
+      }
+      if (text.startsWith("ADMX1|")) return;
+      if (f.msgId === 0 && !(f.dest === BROADCAST && text.startsWith("ADST|"))) return;
+      if (text.startsWith("ADST|") && (!state.gateway || state.gateway.addr === f.src)) return;
+      if (f.dest === BROADCAST) handlers.forEach(fn => fn(text, f.src));
       else if (state.gateway && text.startsWith("ADPR|")) {
         const now = Date.now();
         const row = decodeReport(text, f, state.gateway.addr, now);
         if (row) set({ stationInbox: addReport(state.stationInbox ?? [], row, now) });
       }
     } else if (f.kind === Kind.STATUS) {
+      if (state.gateway?.routing === "map") return;
       const key = keys.get(f.msgId);
       const status = statusToState(f.payload[0]);
       if (key && status) set({
@@ -125,9 +143,17 @@ export function createBrowserRadio(getBluetooth: () => Bluetooth | undefined = (
     } else if (f.kind === Kind.INFO) {
       try {
         const json = JSON.parse(utf8Decode(f.payload));
+        if (state.gateway?.routing === "map" && (json?.routing !== "map" ||
+            json?.addr !== state.gateway.addr || json?.map_boot !== state.gateway.map_boot ||
+            json?.map_desk !== state.gateway.map_desk)) {
+          close("局の設定が変わりました。再接続してください。");
+          return;
+        }
         if (f.kind === Kind.INFO && json && isAddr(json.addr))
-          set({ gateway: { addr: json.addr, group: json.group === true, routing: json.routing,
+          set({ gateway: { addr: json.addr, group: json.routing !== "map" && json.group === true, routing: json.routing,
+            ...(json.routing === "map" ? {map_desk:json.map_desk,map_boot:json.map_boot,map_listen:json.map_listen} : {}),
             contact_stations: stationIds(json.contact_stations, json.addr), node_pages: json.node_pages,
+            area_hops: [0,1,2].includes(json.area_hops) ? json.area_hops : undefined,
             mobile_routing: json.mobile_routing, hop_limit: json.hop_limit,
             extended_unicast: json.extended_unicast === true,
             return_receipts: json.return_receipts === true,

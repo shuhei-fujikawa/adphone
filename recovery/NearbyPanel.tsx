@@ -6,13 +6,16 @@ import { ageLabel, cellDistanceLabel, type Point } from "./geo";
 import type { Field } from "./field";
 import { ZONE_STYLES } from "./MapDrawing";
 import { ReceiptStatus } from "./ConnectionPanel";
+import { StationPanel } from "./StationPanel";
+import type { StationRecord } from "./station";
 import { Button, C, Notice, s } from "./ui";
 
 type Props = {
   field: Field; training: boolean; now: number; origin: Point | null; zones: Zone[];
   highlighted: string; onSee(zone: Zone): void; onContact(): void; onClear(): void;
+  stations: StationRecord[]; onGuide(): void;
 };
-export function NearbyPanel({ field, training, now, origin, zones, highlighted, onSee, onContact, onClear }: Props) {
+export function NearbyPanel({ field, training, now, origin, zones, highlighted, onSee, onContact, onClear, stations, onGuide }: Props) {
   const [consent, setConsent] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [exchange, open] = useState(false);
@@ -41,6 +44,8 @@ export function NearbyPanel({ field, training, now, origin, zones, highlighted, 
         <Text style={s.heading}>{!origin ? "周辺は未確認" : area.length ? "近くで" + area.length + "区画の共有" : "近くの共有は未確認"}</Text></View>
       <Text style={s.body}>約800 m以内・過去10分の共有です。周囲にいる人数や今の正確な場所は分かりません。共有がなくても人がいる場合があります。</Text>
     </View>
+    <StationPanel field={field} list={stations} now={now} origin={origin} training={training}
+      onContact={onContact} onGuide={onGuide} />
     {!training && <View style={s.group}>
       <Text style={s.title}>この場所での連絡を記録</Text>
       <View style={s.row}>
